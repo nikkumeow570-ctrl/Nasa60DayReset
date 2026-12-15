@@ -1,0 +1,2323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#F2F5EF" />
+  <meta name="color-scheme" content="light dark" />
+  <title>60-Day Reset</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <style>
+    /* ---------- Design tokens: banana-leaf green, turmeric, water blue ---------- */
+    :root {
+      color-scheme: light;
+      --bg: #F2F5EF;
+      --surface: #FFFFFF;
+      --surface-2: #E7EEE6;
+      --ink: #14231D;
+      --muted: #4F6259;
+      --line: #D3DDD1;
+      --leaf: #1F6B4A;
+      --on-leaf: #FFFFFF;
+      --leaf-soft: #DCEBDD;
+      --leaf-ink: #17553A;
+      --turmeric: #F2B93B;
+      --on-turmeric: #2B1D00;
+      --turmeric-soft: #FBEFC9;
+      --turmeric-ink: #7A4E00;
+      --water: #1F7AA3;
+      --ai: #3F4FB0;
+      --on-ai: #FFFFFF;
+      --ai-soft: #E4E7FA;
+      --ai-ink: #36449C;
+      --danger-soft: #FADDD6;
+      --danger-ink: #8F2A19;
+      --hero: #1B5E41;
+      --on-hero: #F2F8F3;
+      --hero-dim: rgba(242, 248, 243, 0.8);
+      --hm1: #CFE5D4; --hm2: #8FCBA3; --hm3: #1F6B4A;
+      --focus: #1F5FBF;
+      --shadow: 0 1px 2px rgba(20, 35, 29, 0.06), 0 6px 18px rgba(20, 35, 29, 0.05);
+    }
+    /* Dark values are declared twice: system setting (auto) and manual override */
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --bg: #0D1813; --surface: #14231C; --surface-2: #1C3027; --ink: #E8F0EA; --muted: #A2B7AA; --line: #28392F;
+        --leaf: #4FC38A; --on-leaf: #06241A; --leaf-soft: #1F3A2D; --leaf-ink: #8EE0B4;
+        --turmeric: #F2B93B; --on-turmeric: #2B1D00; --turmeric-soft: #3A2F10; --turmeric-ink: #F2C65A;
+        --water: #5BB8E0; --ai: #9DA8FF; --on-ai: #101640; --ai-soft: #262B52; --ai-ink: #B5BEFF;
+        --danger-soft: #4A1F17; --danger-ink: #FFB4A3;
+        --hero: #1A3B2E; --on-hero: #EAF4ED; --hero-dim: rgba(234, 244, 237, 0.82);
+        --hm1: #21402F; --hm2: #2E7A53; --hm3: #4FC38A;
+        --focus: #8DB8FF; --shadow: none;
+      }
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0D1813; --surface: #14231C; --surface-2: #1C3027; --ink: #E8F0EA; --muted: #A2B7AA; --line: #28392F;
+      --leaf: #4FC38A; --on-leaf: #06241A; --leaf-soft: #1F3A2D; --leaf-ink: #8EE0B4;
+      --turmeric: #F2B93B; --on-turmeric: #2B1D00; --turmeric-soft: #3A2F10; --turmeric-ink: #F2C65A;
+      --water: #5BB8E0; --ai: #9DA8FF; --on-ai: #101640; --ai-soft: #262B52; --ai-ink: #B5BEFF;
+      --danger-soft: #4A1F17; --danger-ink: #FFB4A3;
+      --hero: #1A3B2E; --on-hero: #EAF4ED; --hero-dim: rgba(234, 244, 237, 0.82);
+      --hm1: #21402F; --hm2: #2E7A53; --hm3: #4FC38A;
+      --focus: #8DB8FF; --shadow: none;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      font-family: Roboto, "Google Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 1rem;
+      line-height: 1.4;
+      background: var(--bg);
+      color: var(--ink);
+      padding-bottom: 104px;
+    }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .ic { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+    .ic.sm { width: 18px; height: 18px; }
+
+    /* ---------- App bar ---------- */
+    .appbar { padding: 18px 16px 6px; max-width: 560px; margin: 0 auto; }
+    .appbar-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .greet { font-size: 1.45rem; font-weight: 700; letter-spacing: -0.01em; line-height: 1.2; }
+    .sub { font-size: 0.9rem; color: var(--muted); margin-top: 2px; }
+    .appbar-actions { display: flex; gap: 4px; align-items: center; }
+    .icon-btn {
+      width: 44px; height: 44px; min-height: 44px; padding: 0; flex: none;
+      display: inline-grid; place-items: center;
+      background: transparent; color: var(--ink); border: none; border-radius: 50%;
+    }
+    .icon-btn:active { background: var(--surface-2); }
+    .dayswitch { display: flex; align-items: center; gap: 4px; margin-top: 10px; }
+    .day-label {
+      position: relative; flex: 1; text-align: center; font-weight: 650; font-size: 1rem;
+      background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+      min-height: 44px; display: grid; place-items: center; padding: 0 12px; box-shadow: var(--shadow);
+    }
+    .day-label input[type="date"] { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; border: 0; }
+    #installBtn { display: none; min-height: 36px; padding: 0 14px; border-radius: 999px; font-size: 0.85rem; }
+
+    main { max-width: 560px; margin: 0 auto; padding: 12px 16px 16px; }
+    .tab-view { display: none; flex-direction: column; gap: 14px; }
+    .tab-view.active { display: flex; }
+
+    /* ---------- Cards ---------- */
+    .card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 22px;
+      padding: 18px; box-shadow: var(--shadow);
+    }
+    .card h2 {
+      margin: 0 0 12px; font-size: 1.05rem; font-weight: 700; letter-spacing: -0.005em;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .card h2 .grow { flex: 1; }
+    .hico {
+      width: 34px; height: 34px; border-radius: 11px; display: inline-grid; place-items: center;
+      background: var(--leaf-soft); color: var(--leaf-ink); flex: none;
+    }
+    .hico.water { background: color-mix(in srgb, var(--water) 16%, transparent); color: var(--water); }
+    .hico.warm { background: var(--turmeric-soft); color: var(--turmeric-ink); }
+    .hico.ai { background: var(--ai-soft); color: var(--ai-ink); }
+    .card.highlight { border-color: color-mix(in srgb, var(--turmeric) 55%, var(--line)); }
+    .card.ai-card { border-color: color-mix(in srgb, var(--ai) 40%, var(--line)); }
+
+    .badge {
+      font-size: 0.8rem; font-weight: 650; background: var(--leaf-soft); color: var(--leaf-ink);
+      padding: 4px 10px; border-radius: 999px; white-space: nowrap; margin-left: auto;
+    }
+    .dayswitch .badge { margin-left: 4px; }
+    .badge.warn { background: var(--turmeric-soft); color: var(--turmeric-ink); }
+    .badge.ok { background: var(--leaf-soft); color: var(--leaf-ink); }
+    .badge.ai { background: var(--ai-soft); color: var(--ai-ink); }
+    .badge.danger { background: var(--danger-soft); color: var(--danger-ink); }
+
+    /* ---------- Buttons ---------- */
+    button {
+      font: inherit; font-size: 0.95rem; font-weight: 650;
+      background: var(--leaf); color: var(--on-leaf); border: none; border-radius: 14px;
+      min-height: 46px; padding: 0 16px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+    button:active { transform: scale(0.97); }
+    button.secondary { background: var(--surface-2); color: var(--ink); }
+    button.outline { background: transparent; color: var(--ink); border: 1.5px solid var(--line); }
+    button.ai-btn { background: var(--ai); color: var(--on-ai); }
+    button.warn-btn { background: var(--turmeric); color: var(--on-turmeric); }
+    button.sm { min-height: 38px; padding: 0 14px; font-size: 0.88rem; border-radius: 12px; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-row > button { flex: 1 1 0; }
+    .btn-row > button.sm { flex: 0 0 auto; }
+
+    /* ---------- Inputs ---------- */
+    input[type="time"], input[type="number"], input[type="text"], input[type="password"], select, textarea {
+      font: inherit; font-size: 1rem; background: var(--surface); color: var(--ink);
+      border: 1.5px solid var(--line); border-radius: 14px; padding: 10px 12px; min-height: 46px; width: 100%;
+    }
+    textarea { resize: none; line-height: 1.4; }
+    ::placeholder { color: var(--muted); opacity: 0.85; }
+    .row-input { display: flex; gap: 8px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+    .row-input > * { flex: 1; min-width: 110px; }
+
+    input[type="checkbox"] {
+      -webkit-appearance: none; appearance: none; margin: 0; flex: none;
+      width: 26px; height: 26px; border: 2px solid var(--muted); border-radius: 9px;
+      display: inline-grid; place-content: center; background: transparent; cursor: pointer;
+    }
+    input[type="checkbox"]:checked { background: var(--leaf); border-color: var(--leaf); }
+    input[type="checkbox"]:checked::after {
+      content: ""; width: 7px; height: 13px; border: solid var(--on-leaf); border-width: 0 3px 3px 0;
+      transform: translateY(-1px) rotate(45deg);
+    }
+
+    /* ---------- Now card (hero) ---------- */
+    .now-card {
+      background: var(--hero); color: var(--on-hero); border-radius: 30px; padding: 22px 22px 20px;
+      box-shadow: var(--shadow);
+    }
+    .now-kicker { font-size: 0.95rem; color: var(--hero-dim); font-weight: 600; }
+    .now-time { font-size: 2.9rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; color: var(--turmeric); font-variant-numeric: tabular-nums; margin-top: 4px; }
+    .now-title { font-size: 1.35rem; font-weight: 700; line-height: 1.25; margin-top: 8px; }
+    .now-body { font-size: 0.98rem; color: var(--hero-dim); margin-top: 6px; line-height: 1.45; max-width: 46ch; }
+    .rhythm { display: flex; align-items: center; margin: 20px 0 6px; }
+    .pulli { flex: 1; display: flex; justify-content: center; align-items: center; position: relative; height: 18px; }
+    .pulli::before { content: ""; position: absolute; left: -50%; right: 50%; top: 50%; height: 2px; margin-top: -1px; background: rgba(242, 248, 243, 0.3); }
+    .pulli:first-child::before { display: none; }
+    .pulli i { position: relative; width: 9px; height: 9px; border-radius: 50%; border: 2px solid rgba(242, 248, 243, 0.65); background: transparent; }
+    .pulli.done::before { background: var(--turmeric); }
+    .pulli.done i { background: var(--turmeric); border-color: var(--turmeric); }
+    .pulli.now i { width: 16px; height: 16px; background: var(--on-hero); border-color: var(--turmeric); box-shadow: 0 0 0 4px rgba(242, 185, 59, 0.35); }
+    .now-foot { display: flex; justify-content: space-between; gap: 12px; font-size: 0.88rem; color: var(--hero-dim); margin-bottom: 16px; }
+    .now-btn { width: 100%; min-height: 56px; font-size: 1.05rem; border-radius: 18px; background: var(--turmeric); color: var(--on-turmeric); }
+    .now-btn[hidden] { display: none; }
+
+    /* ---------- Water ring ---------- */
+    .water-wrap { display: flex; gap: 18px; align-items: center; }
+    .ring { position: relative; width: 132px; height: 132px; flex: none; }
+    .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+    .ring .track { fill: none; stroke: var(--surface-2); stroke-width: 12; }
+    .ring .fill { fill: none; stroke: var(--water); stroke-width: 12; stroke-linecap: round; stroke-dasharray: 326.73; stroke-dashoffset: 326.73; transition: stroke-dashoffset 0.5s ease; }
+    .ring-label { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+    .ring-num { font-size: 1.8rem; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1; }
+    .ring-of { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+    .water-side { flex: 1; min-width: 0; }
+    .water-side .small-muted { margin-bottom: 12px; }
+    .water-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .water-btns .undo { grid-column: 1 / -1; min-height: 38px; font-size: 0.85rem; }
+
+    .progress-bg { height: 12px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin: 6px 0 10px; }
+    .progress-fill { height: 100%; width: 0%; background: var(--leaf); border-radius: 999px; transition: width 0.4s ease; }
+    .progress-fill.protein { background: var(--turmeric); }
+
+    /* ---------- Checklist rows ---------- */
+    .check-item { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--line); cursor: pointer; min-height: 56px; }
+    .check-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .item-title { font-size: 1rem; font-weight: 650; }
+    .item-note { font-size: 0.88rem; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+    .done .item-title { text-decoration: line-through; text-decoration-thickness: 1.5px; color: var(--muted); }
+    .done .item-note { opacity: 0.8; }
+    .group-label { font-size: 0.9rem; font-weight: 650; color: var(--muted); margin: 0 0 2px; }
+
+    .timer-display { font-size: 3rem; font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; margin: 2px 0 6px; color: var(--leaf-ink); }
+    .pan-pill { display: none; margin: 6px 0 2px; background: var(--turmeric-soft); color: var(--turmeric-ink); border-radius: 14px; padding: 10px 12px; font-size: 0.92rem; font-weight: 600; justify-content: space-between; align-items: center; gap: 8px; }
+    .pan-pill.active { display: flex; }
+
+    .zyloric-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 10px; }
+    .z-day { background: var(--surface-2); border-radius: 12px; padding: 12px 2px; text-align: center; font-size: 0.82rem; font-weight: 650; cursor: pointer; color: var(--muted); min-height: 44px; }
+    .z-day.taken { background: var(--leaf); color: var(--on-leaf); }
+
+    .meal-log-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 0.95rem; }
+    .meal-log-item:last-child { border-bottom: none; }
+
+    /* ---------- AI coach ---------- */
+    .quick-chips { display: flex; gap: 8px; overflow-x: auto; flex-wrap: nowrap; margin: 0 -18px 12px; padding: 0 18px 2px; scrollbar-width: none; }
+    .quick-chips::-webkit-scrollbar { display: none; }
+    .chip { flex: 0 0 auto; background: var(--surface-2); color: var(--ink); border-radius: 999px; padding: 0 16px; min-height: 40px; font-size: 0.9rem; font-weight: 600; }
+    .chat-box { display: flex; flex-direction: column; gap: 10px; min-height: 180px; max-height: 50vh; overflow-y: auto; padding: 2px 0 6px; margin-bottom: 12px; }
+    .msg { padding: 12px 14px; font-size: 0.97rem; line-height: 1.5; white-space: pre-wrap; word-wrap: break-word; max-width: 92%; }
+    .msg.user { background: var(--leaf); color: var(--on-leaf); border-radius: 20px 20px 6px 20px; align-self: flex-end; }
+    .msg.ai { background: var(--surface-2); border-radius: 20px 20px 20px 6px; align-self: flex-start; }
+    .msg b { font-weight: 700; }
+    .msg-meta { font-size: 0.78rem; color: var(--muted); margin-top: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; white-space: normal; }
+    .typing { display: inline-flex; gap: 5px; padding: 15px 16px; }
+    .typing span { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); opacity: 0.5; animation: blink 1.2s infinite ease-in-out; }
+    .typing span:nth-child(2) { animation-delay: 0.2s; }
+    .typing span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes blink { 0%, 80%, 100% { opacity: 0.25; } 40% { opacity: 1; } }
+    .photo-preview { display: none; align-items: center; gap: 12px; background: var(--surface-2); border-radius: 16px; padding: 8px; margin-bottom: 10px; }
+    .photo-preview.show { display: flex; }
+    .photo-preview img { width: 56px; height: 56px; object-fit: cover; border-radius: 12px; }
+    details summary { cursor: pointer; font-weight: 650; font-size: 0.95rem; min-height: 44px; display: flex; align-items: center; color: var(--ai-ink); }
+
+    /* ---------- Reminder rows ---------- */
+    .rem-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+    .rem-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .rem-left { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 0; }
+    .rem-row input[type="time"] { width: 124px; padding: 6px 10px; }
+
+    /* ---------- Progress ---------- */
+    .heatmap { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; margin-top: 10px; }
+    .hm-cell { aspect-ratio: 1; border-radius: 8px; background: var(--surface-2); display: flex; align-items: center; justify-content: center; font-size: 0.72rem; font-weight: 600; color: var(--muted); cursor: pointer; }
+    .hm-l1 { background: var(--hm1); color: var(--ink); }
+    .hm-l2 { background: var(--hm2); color: var(--ink); }
+    .hm-l3 { background: var(--hm3); color: var(--on-leaf); }
+    .hm-today { outline: 2.5px solid var(--turmeric); outline-offset: 1px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .stat-box { background: var(--surface-2); border-radius: 16px; padding: 14px 8px; text-align: center; }
+    .stat-val { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; color: var(--leaf-ink); }
+    .stat-lbl { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+    .svg-chart { width: 100%; height: auto; aspect-ratio: 320 / 110; display: block; margin-top: 14px; }
+    .empty { text-align: center; padding: 6px 4px 2px; }
+    .empty .small-muted { margin-bottom: 10px; }
+
+    .small-muted { font-size: 0.88rem; color: var(--muted); line-height: 1.45; }
+
+    /* ---------- Toast ---------- */
+    #toast {
+      position: fixed; bottom: 92px; left: 50%; transform: translateX(-50%) translateY(8px);
+      background: var(--ink); color: var(--bg); padding: 12px 18px; border-radius: 16px;
+      font-size: 0.92rem; font-weight: 600; box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+      opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease; z-index: 50; max-width: 92%; text-align: center;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ---------- Bottom navigation ---------- */
+    nav.bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface); border-top: 1px solid var(--line);
+      display: grid; grid-template-columns: repeat(5, 1fr); z-index: 30; padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+    }
+    .nav-btn { background: transparent; color: var(--muted); min-height: 60px; padding: 0; flex-direction: column; gap: 4px; font-size: 0.78rem; font-weight: 650; border-radius: 16px; }
+    .nav-btn .ico { width: 58px; height: 32px; border-radius: 16px; display: grid; place-items: center; transition: background-color 0.2s ease; }
+    .nav-btn.active { color: var(--ink); }
+    .nav-btn.active .ico { background: var(--leaf-soft); color: var(--leaf-ink); }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Icon sprite -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-today" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/></symbol>
+      <symbol id="i-coach" viewBox="0 0 24 24"><path d="M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9z"/><path d="M19 15l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></symbol>
+      <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 1112 0v5l1.5 2h-15z"/><path d="M10 21a2 2 0 004 0"/></symbol>
+      <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 4v16h16"/><path d="M8 15l3-4 3 2 5-6"/></symbol>
+      <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19C5 10 10 5 20 4c0 10-5 15-14 15z"/><path d="M5 19c3-5 6-8 10-10"/></symbol>
+      <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 01-12 0c0-4.5 6-11 6-11z"/></symbol>
+      <symbol id="i-pill" viewBox="0 0 24 24"><rect x="2.5" y="8.5" width="19" height="7" rx="3.5" transform="rotate(-45 12 12)"/><path d="M9.2 9.2l5.6 5.6"/></symbol>
+      <symbol id="i-fork" viewBox="0 0 24 24"><path d="M6 3v7a2 2 0 004 0V3M8 12v9M17 3c-2.2 1.7-3 4.5-3 8h3v10"/></symbol>
+      <symbol id="i-walk" viewBox="0 0 24 24"><circle cx="13" cy="4.5" r="1.8"/><path d="M10 21l2-6-2.5-2.5 1.5-5 3.5 1.5 2 3.5M12 15l3 2 1 4"/></symbol>
+      <symbol id="i-scale" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="5"/><path d="M8.5 10a3.5 3.5 0 017 0M12 10l1.8-1.8"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z"/></symbol>
+      <symbol id="i-auto" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 010 18z" fill="currentColor"/></symbol>
+      <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21"/></symbol>
+      <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12L20 4l-5.5 16-3-6.5z"/></symbol>
+      <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3.5"/></symbol>
+      <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+      <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/></symbol>
+    </defs>
+  </svg>
+
+  <header class="appbar">
+    <div class="appbar-top">
+      <div>
+        <div class="greet" id="greetText">Good morning, Nasa</div>
+        <div class="sub" id="dayCount">Day 1 of 60</div>
+      </div>
+      <div class="appbar-actions">
+        <button class="icon-btn" id="voiceQuickBtn" onclick="startVoiceQuickLog()" aria-label="Voice quick log" style="display:none;"><svg class="ic"><use href="#i-mic"/></svg></button>
+        <button class="icon-btn" id="themeBtn" onclick="cycleTheme()" aria-label="Change theme"><svg class="ic" id="themeIcon"><use href="#i-auto"/></svg></button>
+        <button id="installBtn">Install</button>
+      </div>
+    </div>
+    <div class="dayswitch">
+      <button class="icon-btn secondary" onclick="shiftDay(-1)" aria-label="Previous day"><svg class="ic"><use href="#i-left"/></svg></button>
+      <label class="day-label"><span id="dayLabel">Today</span><input type="date" id="datePicker" aria-label="Choose date" /></label>
+      <button class="icon-btn secondary" onclick="shiftDay(1)" aria-label="Next day"><svg class="ic"><use href="#i-right"/></svg></button>
+      <span class="badge" id="scoreBadge">0% done</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- ================= TAB 1: TODAY ================= -->
+    <div id="tab-today" class="tab-view active">
+
+      <!-- Now card -->
+      <section class="now-card" id="nowCard" aria-live="polite">
+        <div class="now-kicker" id="nowKicker">Up next</div>
+        <div class="now-time" id="nowTime">7:30 AM</div>
+        <div class="now-title" id="nowTitle">Pan 40</div>
+        <div class="now-body" id="nowBody"></div>
+        <div class="rhythm" id="nowRhythm" aria-hidden="true"></div>
+        <div class="now-foot"><span id="nowProgress">0 of 9 done</span><span id="nowThen"></span></div>
+        <button class="now-btn" id="nowBtn" onclick="nowAction()">Mark done</button>
+      </section>
+
+      <!-- Water -->
+      <section class="card">
+        <h2><span class="hico water"><svg class="ic sm"><use href="#i-drop"/></svg></span>Water</h2>
+        <div class="water-wrap">
+          <div class="ring" role="img" aria-label="Water progress">
+            <svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="52"/><circle class="fill" id="waterRing" cx="60" cy="60" r="52"/></svg>
+            <div class="ring-label"><div class="ring-num" id="waterNum">0</div><div class="ring-of" id="waterText">of 3500 ml</div></div>
+          </div>
+          <div class="water-side">
+            <div class="small-muted" id="waterPaceText">Goal: 3.5 L a day for your kidneys and softer stools.</div>
+            <div class="water-btns">
+              <button onclick="addWater(250)">+250 ml</button>
+              <button onclick="addWater(500)">+500 ml</button>
+              <button class="outline undo" onclick="addWater(-250)">Undo 250 ml</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Medicines -->
+      <section class="card">
+        <h2><span class="hico warm"><svg class="ic sm"><use href="#i-pill"/></svg></span>Medicines</h2>
+        <label class="check-item" data-key="med_pan40">
+          <input type="checkbox" onchange="handlePan40Check(this.checked)" />
+          <div>
+            <div class="item-title">Pan 40</div>
+            <div class="item-note">Morning, empty stomach. Wait 35 minutes before breakfast.</div>
+          </div>
+        </label>
+        <div class="pan-pill" id="panTimerPill">
+          <span id="panTimerText">Wait 35:00 before breakfast</span>
+          <button class="sm secondary" onclick="clearPanTimer()">Dismiss</button>
+        </div>
+        <label class="check-item" data-key="med_vitamins">
+          <input type="checkbox" onchange="toggleCheck('med_vitamins', this.checked)" />
+          <div>
+            <div class="item-title">Vitamin tablets</div>
+            <div class="item-note">After breakfast, on a full stomach.</div>
+          </div>
+        </label>
+        <label class="check-item" data-key="med_zyloric">
+          <input type="checkbox" onchange="toggleCheck('med_zyloric', this.checked)" />
+          <div>
+            <div class="item-title">Zyloric</div>
+            <div class="item-note">Night, after dinner, with a full glass of water.</div>
+          </div>
+        </label>
+      </section>
+
+      <!-- Meals -->
+      <section class="card">
+        <h2><span class="hico"><svg class="ic sm"><use href="#i-fork"/></svg></span>Meals</h2>
+        <label class="check-item" data-key="meal_bf">
+          <input type="checkbox" onchange="toggleCheck('meal_bf', this.checked)" />
+          <div>
+            <div class="item-title">Breakfast, 8:30 AM</div>
+            <div class="item-note">3 eggs or mild paneer with papaya, cucumber or 1–2 idlis. Tea or coffee with Stevia after.</div>
+          </div>
+        </label>
+        <label class="check-item" data-key="meal_mid">
+          <input type="checkbox" onchange="toggleCheck('meal_mid', this.checked)" />
+          <div>
+            <div class="item-title">Mid-morning, 11:30 AM</div>
+            <div class="item-note">Mild buttermilk with soaked seeds, or ripe papaya.</div>
+          </div>
+        </label>
+        <label class="check-item" data-key="meal_lunch">
+          <input type="checkbox" onchange="toggleCheck('meal_lunch', this.checked)" />
+          <div>
+            <div class="item-title">Lunch, 1:30 PM</div>
+            <div class="item-note">Half gourds and vegetables, a quarter mild protein, a quarter rice or phulka, plus curd.</div>
+          </div>
+        </label>
+        <label class="check-item" data-key="meal_snack">
+          <input type="checkbox" onchange="toggleCheck('meal_snack', this.checked)" />
+          <div>
+            <div class="item-title">Evening snack, 5:00 PM</div>
+            <div class="item-note">Roasted makhana or sundal, with tea or black coffee and Stevia.</div>
+          </div>
+        </label>
+        <label class="check-item" data-key="meal_dinner">
+          <input type="checkbox" onchange="toggleCheck('meal_dinner', this.checked)" />
+          <div>
+            <div class="item-title">Early dinner, 7:30–8:00 PM</div>
+            <div class="item-note">Light, mildly spiced protein with vegetables. Finish 2–3 hours before sleep.</div>
+          </div>
+        </label>
+      </section>
+
+      <!-- Protein log -->
+      <section class="card">
+        <h2><span class="hico warm"><svg class="ic sm"><use href="#i-fork"/></svg></span>Protein log <span class="badge warn" id="proteinBadge">0 / 90 g</span></h2>
+        <div class="progress-bg"><div class="progress-fill protein" id="proteinBar"></div></div>
+        <div class="small-muted" id="calSummaryText">Nothing logged yet.</div>
+        <div class="row-input">
+          <input type="text" id="mealNameInput" placeholder="Meal, e.g. 3 eggs and papaya" aria-label="Meal name" style="flex:2 1 100%;" />
+          <input type="number" id="mealProtInput" placeholder="Protein (g)" aria-label="Protein in grams" min="0" max="200" inputmode="numeric" />
+          <input type="number" id="mealCalInput" placeholder="Calories" aria-label="Calories" min="0" max="2500" inputmode="numeric" />
+        </div>
+        <div class="btn-row" style="margin-top:10px;">
+          <button onclick="addMealEntry()">Log meal</button>
+          <button class="ai-btn" onclick="jumpToAIChecker()"><svg class="ic sm"><use href="#i-coach"/></svg>Ask AI to rate it</button>
+        </div>
+        <div id="mealLogList" style="margin-top:10px;"></div>
+      </section>
+
+      <!-- Walk -->
+      <section class="card" id="walkCard">
+        <h2><span class="hico"><svg class="ic sm"><use href="#i-walk"/></svg></span>Walk <span class="badge" id="walkBadge">0 / 35 min</span></h2>
+        <div class="timer-display" id="timerDisplay" role="timer">00:00</div>
+        <div class="small-muted" style="text-align:center; margin-bottom:12px;">The timer keeps counting when your screen is off.</div>
+        <div class="btn-row">
+          <button id="walkToggleBtn" onclick="toggleTimer()">Start walk</button>
+          <button class="secondary" onclick="saveTimerToLog()">Save and reset</button>
+          <button class="outline" onclick="addWalkManual(15)">+15 min</button>
+        </div>
+      </section>
+
+      <!-- Body check -->
+      <section class="card">
+        <h2><span class="hico"><svg class="ic sm"><use href="#i-scale"/></svg></span>Weight, sleep and gut</h2>
+        <div class="row-input" style="margin-top:0;">
+          <input type="number" id="weightInput" step="0.1" min="40" max="200" placeholder="Weight (kg)" aria-label="Weight in kilograms" inputmode="decimal" onchange="saveField('weight', this.value)" />
+          <input type="number" id="sleepHours" step="0.5" min="0" max="16" placeholder="Sleep (hours)" aria-label="Sleep in hours" inputmode="decimal" onchange="saveField('sleep', this.value)" />
+        </div>
+        <div class="row-input">
+          <select id="gutStatus" aria-label="Gut and fissure status" onchange="saveField('gut', this.value)">
+            <option value="Calm">Gut and fissure: calm</option>
+            <option value="Mild">Gut and fissure: mild discomfort</option>
+            <option value="Flare">Gut and fissure: flare (sitz bath, extra water)</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- Zyloric trial -->
+      <section class="card highlight" id="zyloricCard">
+        <h2><span class="hico warm"><svg class="ic sm"><use href="#i-pill"/></svg></span>Zyloric 7-day trial <span class="badge warn" id="zyloricStatus">0 / 7 days</span></h2>
+        <div class="small-muted">Tap each day after you take Zyloric. Review with Dr. Shivakumar or DoctorC on day 7.</div>
+        <div class="zyloric-days" id="zyloricDays"></div>
+      </section>
+    </div>
+
+    <!-- ================= TAB 2: AI COACH ================= -->
+    <div id="tab-ai" class="tab-view">
+      <section class="card ai-card">
+        <h2><span class="hico ai"><svg class="ic sm"><use href="#i-coach"/></svg></span>Gemini connection <span class="badge ai" id="aiKeyBadge">Not set</span></h2>
+        <details id="aiSettingsDetails" open>
+          <summary>API key and model</summary>
+          <div class="small-muted" style="margin-top:4px;">
+            Your key stays on this phone. Meal text, photos and today's health stats are sent to Google Gemini to answer you. Your name is not sent.
+          </div>
+          <div class="row-input">
+            <input type="password" id="geminiKeyInput" placeholder="Paste Gemini API key (AIza...)" aria-label="Gemini API key" style="flex:1 1 60%;" />
+            <button class="sm secondary" onclick="toggleKeyVis()" style="flex:0 0 auto;">Show</button>
+          </div>
+          <div class="row-input">
+            <select id="geminiModelSelect" aria-label="Model" onchange="saveAISettings(false)">
+              <option value="gemini-4-hydrogen">gemini-4-hydrogen (best free)</option>
+              <option value="gemini-3.8-flash">gemini-3.8-flash (fast, Tamil and Tanglish)</option>
+              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (highest quota)</option>
+              <option value="gemma-4-31b-it">gemma-4-31b-it (open-weight, free)</option>
+            </select>
+          </div>
+          <div class="btn-row" style="margin-top:10px;">
+            <button class="ai-btn" onclick="saveAISettings(true)">Save key</button>
+            <button class="secondary" onclick="testGeminiKey()">Test</button>
+            <button class="outline sm" onclick="clearGeminiKey()">Remove</button>
+          </div>
+        </details>
+      </section>
+
+      <section class="card">
+        <h2><span class="hico ai"><svg class="ic sm"><use href="#i-coach"/></svg></span><span class="grow">Food checker and coach</span> <button class="sm outline" onclick="clearAIChat()">Clear chat</button></h2>
+        <div class="quick-chips">
+          <button class="chip" onclick="runQuickAI('coach')">Coach me now</button>
+          <button class="chip" onclick="runQuickAI('nextmeal')">Next meal ideas</button>
+          <button class="chip" onclick="runQuickAI('weekly')">7-day insights</button>
+          <button class="chip" onclick="runQuickAI('gut')">Gut and fissure relief</button>
+        </div>
+
+        <div class="chat-box" id="aiChatBox" aria-live="polite"></div>
+
+        <div class="photo-preview" id="photoPreviewBox">
+          <img id="photoPreviewImg" src="" alt="Meal photo to check" />
+          <div style="flex:1;">
+            <div class="item-title" style="font-size:0.92rem;">Meal photo attached</div>
+            <div class="item-note">Shrunk for a faster reply.</div>
+          </div>
+          <button class="sm secondary" onclick="clearAttachedPhoto()" aria-label="Remove photo">Remove</button>
+        </div>
+
+        <textarea id="aiPromptInput" rows="2" aria-label="Meal or question" placeholder="Type a meal or a question, in English, Tamil or Tanglish. For example: 2 idli, 3 eggs, sambar"></textarea>
+        <div class="btn-row" style="margin-top:10px; align-items:center;">
+          <input type="file" id="mealPhotoInput" accept="image/*" capture="environment" style="display:none;" onchange="handlePhotoAttach(event)" />
+          <button class="icon-btn secondary" onclick="document.getElementById('mealPhotoInput').click()" aria-label="Add meal photo"><svg class="ic"><use href="#i-camera"/></svg></button>
+          <button class="icon-btn secondary" id="aiMicBtn" onclick="startVoiceToAI()" aria-label="Speak" style="display:none;"><svg class="ic"><use href="#i-mic"/></svg></button>
+          <button class="outline" onclick="sendAIMessage('food')" id="btnCheckFood">Rate this meal</button>
+          <button class="ai-btn" onclick="sendAIMessage('chat')" id="btnSendAI"><svg class="ic sm"><use href="#i-send"/></svg>Ask</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================= TAB 3: ALERTS ================= -->
+    <div id="tab-reminders" class="tab-view">
+      <section class="card highlight">
+        <h2><span class="hico warm"><svg class="ic sm"><use href="#i-bell"/></svg></span>Notifications <span class="badge" id="permBadge">Checking</span></h2>
+        <div class="small-muted" style="margin-bottom:12px;">
+          Reminders ring even when the app is closed. Reminder notifications have Done, +250 ml and Snooze buttons, so you can reply without opening the app.
+        </div>
+        <div class="btn-row">
+          <button onclick="requestNotifPermission()">Allow notifications</button>
+          <button class="secondary" onclick="sendTestNotification()">Send a test</button>
+        </div>
+        <div class="btn-row" style="margin-top:8px;">
+          <button class="outline" onclick="exportCalendarICS()">Export to phone calendar (.ics)</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2><span class="hico water"><svg class="ic sm"><use href="#i-drop"/></svg></span>Water reminders</h2>
+        <div class="rem-row">
+          <div class="rem-left">
+            <input type="checkbox" id="waterRemEnabled" onchange="saveReminderSettings()" aria-label="Water reminders" />
+            <div>
+              <div class="item-title">Remind me to drink</div>
+              <div class="item-note">Between 9:00 AM and 9:00 PM</div>
+            </div>
+          </div>
+          <select id="waterRemInterval" aria-label="Interval" onchange="saveReminderSettings()" style="width:130px;">
+            <option value="60">Every hour</option>
+            <option value="90">Every 90 min</option>
+            <option value="120">Every 2 hours</option>
+          </select>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2><span class="hico"><svg class="ic sm"><use href="#i-today"/></svg></span>Daily schedule</h2>
+        <div id="reminderList"></div>
+      </section>
+    </div>
+
+    <!-- ================= TAB 4: PROGRESS ================= -->
+    <div id="tab-progress" class="tab-view">
+      <section class="card">
+        <h2><span class="hico"><svg class="ic sm"><use href="#i-chart"/></svg></span>Overview <span class="badge ok" id="streakBadge">0-day streak</span></h2>
+        <div class="stats-grid">
+          <div class="stat-box"><div class="stat-val" id="statDaysLogged">0</div><div class="stat-lbl">Days logged</div></div>
+          <div class="stat-box"><div class="stat-val" id="statAvgWater">—</div><div class="stat-lbl">Water, 7-day avg</div></div>
+          <div class="stat-box"><div class="stat-val" id="statLatestWeight">—</div><div class="stat-lbl">Latest kg</div></div>
+        </div>
+        <svg id="weightChart" class="svg-chart" viewBox="0 0 320 110" role="img" aria-label="Weight trend"></svg>
+        <div class="empty">
+          <div class="small-muted" id="chartCaption">Log your weight on two different days to see a trend line.</div>
+          <button class="sm secondary" onclick="goLogWeight()">Log today's weight</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2><span class="hico"><svg class="ic sm"><use href="#i-today"/></svg></span>60-day grid</h2>
+        <div class="small-muted">Tap a day to view or edit it. Darker green means more of that day was done.</div>
+        <div class="heatmap" id="heatmapGrid"></div>
+      </section>
+
+      <section class="card">
+        <h2><span class="hico warm"><svg class="ic sm"><use href="#i-pill"/></svg></span>Weekly GLP-1 (Hepaglide) <span class="badge" id="glpStatusBadge">Off</span></h2>
+        <div class="small-muted" style="margin-bottom:8px;">Turn this on only after your DoctorC specialist clears you to start.</div>
+        <label class="check-item" style="padding-top:2px;">
+          <input type="checkbox" id="glpEnabled" onchange="saveGlpConfig()" />
+          <div><div class="item-title">Track weekly dose and remind me</div></div>
+        </label>
+        <div id="glpControls" style="display:none; margin-top:10px;">
+          <div class="row-input">
+            <select id="glpDay" aria-label="Day of week" onchange="saveGlpConfig()">
+              <option value="0">Day: Sunday</option><option value="1">Day: Monday</option><option value="2">Day: Tuesday</option>
+              <option value="3">Day: Wednesday</option><option value="4">Day: Thursday</option><option value="5">Day: Friday</option><option value="6">Day: Saturday</option>
+            </select>
+            <input type="text" id="glpDose" placeholder="Dose, e.g. 0.25 mg" aria-label="Dose" onchange="saveGlpConfig()" />
+          </div>
+          <div class="row-input">
+            <select id="glpSite" aria-label="Next injection site" onchange="saveGlpConfig()">
+              <option value="Left Abdomen">Next site: left abdomen</option><option value="Right Abdomen">Next site: right abdomen</option>
+              <option value="Left Thigh">Next site: left thigh</option><option value="Right Thigh">Next site: right thigh</option>
+            </select>
+            <button onclick="logGlpShot()">Log dose taken</button>
+          </div>
+          <div id="glpHistory" class="small-muted" style="margin-top:10px;"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2><span class="hico"><svg class="ic sm"><use href="#i-shield"/></svg></span>Report and backup</h2>
+        <div class="btn-row">
+          <button onclick="copyDoctorCReport()">Copy 7-day report</button>
+          <button class="secondary" onclick="exportCSV()">Export CSV</button>
+        </div>
+        <div class="btn-row" style="margin-top:8px;">
+          <button class="secondary" onclick="exportBackup()">Back up data</button>
+          <button class="outline" onclick="document.getElementById('importFile').click()">Restore backup</button>
+          <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importBackup(event)" />
+        </div>
+        <div class="small-muted" style="margin-top:10px;">Your data lives only on this phone. Back it up before you uninstall.</div>
+      </section>
+    </div>
+
+    <!-- ================= TAB 5: GUIDE ================= -->
+    <div id="tab-guide" class="tab-view">
+      <section class="card">
+        <h2><span class="hico"><svg class="ic sm"><use href="#i-leaf"/></svg></span>Week 1 grocery list</h2>
+        <div class="small-muted" style="margin-bottom:4px;">Tap items as you buy them.</div>
+        <div id="groceryList"></div>
+      </section>
+
+      <section class="card">
+        <h2><span class="hico warm"><svg class="ic sm"><use href="#i-fork"/></svg></span>Prep and safety rules</h2>
+        <div class="item-title">Mild OTG chicken marinade</div>
+        <div class="item-note" style="margin-bottom:14px;">150 g boneless chicken with curd, turmeric, ginger-garlic paste, cumin and a pinch of salt. Skip red chilli powder and heavy garam masala.</div>
+        <div class="item-title">Buttermilk and seed mix</div>
+        <div class="item-note" style="margin-bottom:14px;">Soak the chia, flax and pumpkin seeds well in thin, lightly spiced buttermilk (not too much chilli) so they soften stools.</div>
+        <div class="item-title">Fissure and uric acid guardrails</div>
+        <div class="item-note">• Drink 3–3.5 L of water daily to protect the left kidney and soften stools.<br>• Pair eggs with papaya or cucumber for fibre.<br>• Limit spinach (palak), red meat, organ meats and fried snacks.<br>• Stop Zyloric and call your doctor straight away if a new skin rash or mouth sores appear.</div>
+      </section>
+    </div>
+  </main>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <nav class="bottom-nav" aria-label="Main">
+    <button class="nav-btn active" onclick="switchTab('today', this)" aria-current="page"><span class="ico"><svg class="ic"><use href="#i-today"/></svg></span>Today</button>
+    <button class="nav-btn" onclick="switchTab('ai', this)"><span class="ico"><svg class="ic"><use href="#i-coach"/></svg></span>Coach</button>
+    <button class="nav-btn" onclick="switchTab('reminders', this)"><span class="ico"><svg class="ic"><use href="#i-bell"/></svg></span>Alerts</button>
+    <button class="nav-btn" onclick="switchTab('progress', this)"><span class="ico"><svg class="ic"><use href="#i-chart"/></svg></span>Progress</button>
+    <button class="nav-btn" onclick="switchTab('guide', this)"><span class="ico"><svg class="ic"><use href="#i-leaf"/></svg></span>Guide</button>
+  </nav>
+
+  <script>
+    // ============== NATIVE ANDROID BRIDGE ==============
+    const NATIVE = (typeof Android !== 'undefined');
+    document.addEventListener('DOMContentLoaded', () => applyTheme(currentTheme()));
+
+    // ----- Theme (auto / light / dark) -----
+    const THEMES = ['auto', 'light', 'dark'];
+    function applyTheme(mode) {
+      const root = document.documentElement;
+      if (mode === 'light' || mode === 'dark') root.setAttribute('data-theme', mode);
+      else root.removeAttribute('data-theme');
+      const dark = mode === 'dark' || (mode !== 'light' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', dark ? '#0D1813' : '#F2F5EF');
+      const use = document.querySelector('#themeIcon use');
+      if (use) use.setAttribute('href', mode === 'light' ? '#i-sun' : mode === 'dark' ? '#i-moon' : '#i-auto');
+    }
+    function currentTheme() {
+      let m = 'auto';
+      try { m = localStorage.getItem('nasa_theme') || 'auto'; } catch (e) {}
+      return THEMES.includes(m) ? m : 'auto';
+    }
+    function cycleTheme() {
+      const next = THEMES[(THEMES.indexOf(currentTheme()) + 1) % THEMES.length];
+      try { localStorage.setItem('nasa_theme', next); } catch (e) {}
+      applyTheme(next);
+      showToast(next === 'auto' ? 'Theme follows your phone' : next === 'light' ? 'Light theme' : 'Dark theme');
+    }
+    if (window.matchMedia) {
+      try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyTheme(currentTheme())); } catch (e) {}
+    }
+
+    function buzz(pattern) { try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (e) {} }
+
+    function richText(text) {
+      return escapeHtml(text).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+    }
+
+    function safeParse(raw, fallback) {
+      try { return raw ? JSON.parse(raw) : fallback; } catch (e) { return fallback; }
+    }
+
+    function downloadText(name, mime, text) {
+      if (NATIVE) { Android.saveFile(name, mime, text); return; }
+      const blob = new Blob([text], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 1500);
+    }
+
+    // ============== UTILITIES (IST / LOCAL DATE SAFE) ==============
+    function getLocalDateStr(d = new Date()) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2800);
+    }
+
+    function switchTab(tabId, btnEl) {
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
+      document.getElementById('tab-' + tabId).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => { b.classList.remove('active'); b.removeAttribute('aria-current'); });
+      if (btnEl) { btnEl.classList.add('active'); btnEl.setAttribute('aria-current', 'page'); }
+      window.scrollTo(0, 0);
+      if (tabId === 'progress') renderProgress();
+      if (tabId === 'reminders') renderRemindersUI();
+      if (tabId === 'guide') renderGroceries();
+      if (tabId === 'ai') renderAISettingsUI();
+    }
+
+    function jumpToAIChecker() {
+      const aiNavBtn = document.querySelectorAll('.nav-btn')[1];
+      switchTab('ai', aiNavBtn);
+      document.getElementById('aiPromptInput').focus();
+    }
+
+    // ============== STATE & CONSTANTS ==============
+    const CHECK_KEYS = [
+      'med_pan40', 'med_vitamins', 'med_zyloric',
+      'meal_bf', 'meal_mid', 'meal_lunch', 'meal_snack', 'meal_dinner'
+    ];
+    const WATER_GOAL = 3500;
+    const WALK_GOAL = 35;
+    const PROTEIN_GOAL = 90;
+
+    const DEFAULT_REMINDERS = [
+      { id: 'pan40', title: '💊 Pan 40 (Empty Stomach)', body: 'Take Pan 40 with water, wait 35 mins before breakfast.', time: '07:30', enabled: true },
+      { id: 'bf', title: '🍳 Breakfast + Vitamin Tablets', body: '3 eggs/paneer + papaya or idli. Take vitamins after food.', time: '08:30', enabled: true },
+      { id: 'mid', title: '🥛 Mid-Morning Buttermilk / Papaya', body: 'Mild buttermilk with soaked seeds or ripe papaya.', time: '11:30', enabled: true },
+      { id: 'lunch', title: '🥗 Fissure-Safe Lunch', body: '½ gourds/veggies, ¼ mild protein, ¼ rice/phulka + curd.', time: '13:30', enabled: true },
+      { id: 'snack', title: '🍵 Evening Snack', body: 'Makhana or boiled sundal + tea/coffee with Tata Stevia.', time: '17:00', enabled: true },
+      { id: 'walk', title: '🚶 Daily Walk Time (35 min)', body: 'Start your walking timer in the app.', time: '18:00', enabled: true },
+      { id: 'dinner', title: '🍽️ Early Mild Dinner', body: 'Light protein + veggies. Finish 2-3 hrs before sleep.', time: '19:45', enabled: true },
+      { id: 'zyloric', title: '💊 Zyloric (Night After Dinner)', body: 'Take 1 Zyloric tablet with a full glass of water.', time: '20:30', enabled: true },
+      { id: 'sleep', title: '😴 Sleep Wind-Down', body: 'Log your day and aim for 7-8 hours of sleep.', time: '22:30', enabled: true }
+    ];
+
+    const GROCERY_ITEMS = [
+      'Eggs (1 tray / 30 eggs)',
+      'Boneless Skinless Chicken (1 kg, 150g packs)',
+      'Fresh Paneer (400-500g)',
+      'Low-Fat Curd / Milk (1-1.5 L)',
+      'Gourds: Surakkai / Peerkangai / Poosanikai / Pumpkin',
+      'Keerai (Araikeerai / Sirukeerai — go easy on Palak)',
+      'Cucumber (1 kg), Tomatoes, Carrots, Onions',
+      'Ripe Papaya (1-2 medium) & Pears',
+      'Idli/Dosa Batter & Whole Wheat Atta',
+      'Plain Makhana (100g) & Green Gram / Chana (250g)',
+      'Seed Mix: Chia, Flax, Pumpkin, Pottukadalai',
+      'Tata Stevia & Mild Spices (Turmeric, Jeera, Ginger)'
+    ];
+
+    const datePicker = document.getElementById('datePicker');
+    datePicker.value = getLocalDateStr();
+    let lastToday = getLocalDateStr();
+    function checkDayRollover() {
+      const t = getLocalDateStr();
+      if (t === lastToday) return;
+      if (datePicker.value === lastToday) datePicker.value = t;
+      lastToday = t;
+      renderToday();
+      syncNative();
+    }
+
+    if (!localStorage.getItem('nasa_reset_start_date')) {
+      localStorage.setItem('nasa_reset_start_date', getLocalDateStr());
+    }
+
+    function storageKey(date) { return 'nasa_reset_' + date; }
+
+    function loadDay(date) {
+      const raw = localStorage.getItem(storageKey(date));
+      const base = safeParse(raw, {}) || {};
+      return {
+        water: Number(base.water) || 0,
+        walkMins: base.walkMins || 0,
+        sleep: base.sleep || '',
+        weight: base.weight || '',
+        gut: base.gut || 'Calm',
+        checks: (base.checks && typeof base.checks === 'object') ? base.checks : {},
+        meals: Array.isArray(base.meals) ? base.meals : []
+      };
+    }
+
+    function saveDay(date, data) {
+      localStorage.setItem(storageKey(date), JSON.stringify(data));
+      if (NATIVE && date === getLocalDateStr()) pushStateToNative(data);
+      renderToday();
+    }
+
+    // ----- Widget / native sync -----
+    const CHECK_TO_REMINDER = {
+      med_pan40: 'pan40', meal_bf: 'bf', meal_mid: 'mid', meal_lunch: 'lunch',
+      meal_snack: 'snack', meal_dinner: 'dinner', med_zyloric: 'zyloric'
+    };
+    const REMINDER_TO_CHECK = {};
+    Object.keys(CHECK_TO_REMINDER).forEach(k => { REMINDER_TO_CHECK[CHECK_TO_REMINDER[k]] = k; });
+
+    function doneIdsFor(data) {
+      const ids = [];
+      Object.keys(CHECK_TO_REMINDER).forEach(k => { if (data.checks && data.checks[k]) ids.push(CHECK_TO_REMINDER[k]); });
+      if ((data.walkMins || 0) >= 30) ids.push('walk');
+      return ids;
+    }
+
+    function pushStateToNative(data) {
+      try { Android.syncState(getLocalDateStr(), data.water || 0, doneIdsFor(data).join(',')); } catch (e) {}
+    }
+
+    function buildNativeAlarms() {
+      const cfg = loadReminderConfig();
+      const list = [];
+      cfg.items.forEach(it => {
+        if (it.enabled && it.time) {
+          const [h, m] = it.time.split(':').map(Number);
+          list.push({ id: it.id, title: it.title, body: it.body, h, m, dow: -1, water: false, routine: true });
+        }
+      });
+      if (cfg.waterEnabled) {
+        const step = cfg.waterInterval || 120;
+        for (let t = 9 * 60; t <= 21 * 60; t += step) {
+          list.push({ id: 'water_' + t, title: '💧 Drink Water (250–500 ml)', body: 'Keep kidneys & digestion happy. Goal: ' + WATER_GOAL + ' ml today.', h: Math.floor(t / 60), m: t % 60, dow: -1, water: true, routine: false });
+        }
+      }
+      const glp = loadGlpConfig();
+      if (glp.enabled) {
+        list.push({ id: 'glp', title: '💉 Weekly GLP-1 (Hepaglide) Day', body: 'Dose: ' + (glp.dose || 'Prescribed') + ' • Next site: ' + glp.site, h: 9, m: 0, dow: Number(glp.day), water: false, routine: false });
+      }
+      return list;
+    }
+
+    function syncNative() {
+      if (!NATIVE) return;
+      try {
+        Android.setAlarms(JSON.stringify(buildNativeAlarms()));
+        pushStateToNative(loadDay(getLocalDateStr()));
+      } catch (e) {}
+    }
+
+    function applyWidgetChanges() {
+      if (!NATIVE) return;
+      try {
+        const changes = safeParse(Android.consumeWidgetChanges(), []);
+        changes.forEach(ch => {
+          const data = loadDay(ch.date);
+          data.water += Number(ch.water) || 0;
+          (ch.done || []).forEach(id => {
+            if (id === 'walk') { if ((data.walkMins || 0) < WALK_GOAL) data.walkMins = WALK_GOAL; }
+            else if (REMINDER_TO_CHECK[id]) data.checks[REMINDER_TO_CHECK[id]] = true;
+          });
+          localStorage.setItem(storageKey(ch.date), JSON.stringify(data));
+        });
+      } catch (e) {}
+    }
+
+    window.onNativeResume = function () {
+      applyWidgetChanges();
+      checkDayRollover();
+      renderToday();
+      syncNative();
+    };
+    window.onNotifPermission = function (granted) {
+      updatePermBadge();
+      showToast(granted ? 'Notifications on' : 'Notifications are blocked. Turn them on in Android Settings, Apps.');
+      if (granted) syncNative();
+    };
+
+    function calcDayScore(data) {
+      let done = 0;
+      CHECK_KEYS.forEach(k => { if (data.checks && data.checks[k]) done++; });
+      const total = done + ((data.water || 0) >= 3000 ? 1 : 0) + ((data.walkMins || 0) >= 30 ? 1 : 0);
+      return Math.round((total / 10) * 100);
+    }
+
+    // ============== DAY SWITCHER, GREETING, NOW CARD ==============
+    function shiftDay(delta) {
+      const [y, m, d] = datePicker.value.split('-').map(Number);
+      datePicker.value = getLocalDateStr(new Date(y, m - 1, d + delta));
+      renderToday();
+      buzz(10);
+    }
+
+    function updateDayLabel() {
+      const val = datePicker.value, today = getLocalDateStr();
+      const [y, m, d] = val.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      const prettyDate = dt.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+      const diff = Math.round((dt - new Date(...today.split('-').map((v, i) => i === 1 ? Number(v) - 1 : Number(v)))) / 86400000);
+      const label = diff === 0 ? 'Today' : diff === -1 ? 'Yesterday' : diff === 1 ? 'Tomorrow' : prettyDate;
+      document.getElementById('dayLabel').textContent = diff >= -1 && diff <= 1 ? `${label}, ${prettyDate}` : prettyDate;
+
+      const hr = new Date().getHours();
+      const part = hr < 12 ? 'morning' : hr < 17 ? 'afternoon' : 'evening';
+      document.getElementById('greetText').textContent = `Good ${part}, Nasa`;
+
+      const startStr = localStorage.getItem('nasa_reset_start_date') || today;
+      const [sy, sm, sd] = startStr.split('-').map(Number);
+      const dayNo = Math.round((dt - new Date(sy, sm - 1, sd)) / 86400000) + 1;
+      document.getElementById('dayCount').textContent = dayNo < 1 ? 'Before your reset started' : dayNo <= 60 ? `Day ${dayNo} of 60` : `Day ${dayNo}. Your 60 days are complete.`;
+    }
+
+    function stripEmoji(t) { return String(t).replace(/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+/u, '').trim(); }
+
+    function fmtTime12(hhmm) {
+      const [h, m] = hhmm.split(':').map(Number);
+      const h12 = h % 12 === 0 ? 12 : h % 12;
+      return `${h12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
+    }
+
+    function getRoutineItems() {
+      return loadReminderConfig().items.filter(i => i.enabled && i.time).slice().sort((a, b) => a.time.localeCompare(b.time));
+    }
+
+    function isItemDone(item, data) {
+      if (item.id === 'walk') return (data.walkMins || 0) >= 30;
+      if (item.id === 'sleep') return !!data.sleep;
+      const k = REMINDER_TO_CHECK[item.id];
+      return k ? !!(data.checks && data.checks[k]) : false;
+    }
+
+    let nowItemId = null;
+    function renderNowCard(data) {
+      const date = datePicker.value, today = getLocalDateStr();
+      const items = getRoutineItems();
+      const doneN = items.filter(i => isItemDone(i, data)).length;
+      const $ = (id) => document.getElementById(id);
+      const btn = $('nowBtn');
+      $('nowProgress').textContent = `${doneN} of ${items.length} done`;
+
+      // kolam dots: one per routine item
+      const nowMins = new Date().getHours() * 60 + new Date().getMinutes();
+      let focus = null, mode = 'next';
+      if (date === today) {
+        const due = items.filter(i => !isItemDone(i, data) && (Number(i.time.slice(0, 2)) * 60 + Number(i.time.slice(3))) <= nowMins);
+        if (due.length) { focus = due[due.length - 1]; mode = 'due'; }
+        else { focus = items.find(i => !isItemDone(i, data)) || null; mode = 'next'; }
+      }
+      $('nowRhythm').innerHTML = items.map(i => {
+        const cls = isItemDone(i, data) ? 'done' : (focus && i.id === focus.id ? 'now' : '');
+        return `<span class="pulli ${cls}" title="${escapeHtml(fmtTime12(i.time) + ' ' + stripEmoji(i.title))}"><i></i></span>`;
+      }).join('');
+
+      nowItemId = focus ? focus.id : null;
+      if (date !== today) {
+        $('nowKicker').textContent = date < today ? 'Day review' : 'Planned day';
+        $('nowTime').textContent = `${doneN} of ${items.length}`;
+        $('nowTitle').textContent = date < today ? 'Routine items done' : 'Nothing logged yet';
+        $('nowBody').textContent = 'Switch back to today to see what is due now.';
+        $('nowThen').textContent = '';
+        btn.hidden = true;
+        return;
+      }
+      if (!focus) {
+        $('nowKicker').textContent = 'All set';
+        $('nowTime').textContent = 'Done';
+        $('nowTitle').textContent = items.length ? 'Every routine item is complete' : 'No routine items yet';
+        $('nowBody').textContent = items.length ? 'Log your sleep and weight, then rest well.' : 'Turn on reminders in Alerts to build your day.';
+        $('nowThen').textContent = '';
+        btn.hidden = true;
+        return;
+      }
+      btn.hidden = false;
+      $('nowKicker').textContent = mode === 'due' ? 'Due now' : 'Up next';
+      $('nowTime').textContent = fmtTime12(focus.time);
+      $('nowTitle').textContent = stripEmoji(focus.title);
+      $('nowBody').textContent = focus.body;
+      btn.textContent = focus.id === 'walk' ? 'Start walk' : focus.id === 'sleep' ? 'Log sleep' : 'Mark done';
+      const after = items.filter(i => !isItemDone(i, data) && i.id !== focus.id && i.time > focus.time)[0];
+      $('nowThen').textContent = after ? `Then ${fmtTime12(after.time)}` : '';
+    }
+
+    function nowAction() {
+      const id = nowItemId;
+      if (!id) return;
+      buzz(15);
+      if (id === 'walk') {
+        document.getElementById('walkCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (!loadWalkTimer().running) toggleTimer();
+        return;
+      }
+      if (id === 'sleep') {
+        const el = document.getElementById('sleepHours');
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el.focus();
+        return;
+      }
+      const k = REMINDER_TO_CHECK[id];
+      if (!k) return;
+      if (k === 'med_pan40') handlePan40Check(true); else toggleCheck(k, true);
+    }
+
+    function goLogWeight() {
+      switchTab('today', document.querySelectorAll('.nav-btn')[0]);
+      const el = document.getElementById('weightInput');
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el.focus();
+    }
+
+    // ============== TODAY TAB ==============
+    function renderToday() {
+      const data = loadDay(datePicker.value);
+
+      // Water & Smart Pace
+      const w = Math.max(0, data.water || 0);
+      document.getElementById('waterNum').textContent = w;
+      document.getElementById('waterText').textContent = `of ${WATER_GOAL} ml`;
+      document.getElementById('waterRing').style.strokeDashoffset = String(326.73 * (1 - Math.min(1, w / WATER_GOAL)));
+      renderWaterPace(w);
+
+      // Checks
+      CHECK_KEYS.forEach(k => {
+        const el = document.querySelector(`[data-key="${k}"]`);
+        if (!el) return;
+        const checked = !!(data.checks && data.checks[k]);
+        el.querySelector('input').checked = checked;
+        el.classList.toggle('done', checked);
+      });
+
+      // Protein & Meals
+      renderMealLog(data.meals);
+
+      document.getElementById('walkBadge').textContent = `${data.walkMins || 0} / ${WALK_GOAL} min`;
+      updateDayLabel();
+      renderNowCard(data);
+      document.getElementById('sleepHours').value = data.sleep || '';
+      document.getElementById('weightInput').value = data.weight || '';
+      document.getElementById('gutStatus').value = data.gut || 'Calm';
+      const score = calcDayScore(data);
+      document.getElementById('scoreBadge').textContent = score + '% done';
+
+      renderZyloricTracker();
+      const dateNow = datePicker.value;
+      if (score === 100 && dateNow === getLocalDateStr() && !localStorage.getItem('nasa_cele_' + dateNow)) {
+        localStorage.setItem('nasa_cele_' + dateNow, '1');
+        showToast('Day complete. Well done, Nasa.');
+        buzz([40, 60, 40]);
+      }
+    }
+
+    function renderWaterPace(currentMl) {
+      const el = document.getElementById('waterPaceText');
+      if (datePicker.value !== getLocalDateStr()) {
+        el.textContent = currentMl >= 3000 ? 'Water goal met on this day.' : 'Goal: 3.0–3.5 L a day for kidneys and softer stools.';
+        return;
+      }
+      const hr = new Date().getHours();
+      if (hr < 7) {
+        el.textContent = 'Early morning: start with warm water and Pan 40.';
+      } else if (hr >= 21) {
+        el.textContent = currentMl >= 3000 ? 'You hit your water goal today.' : `${Math.max(0, WATER_GOAL - currentMl)} ml left to reach your goal.`;
+      } else {
+        const expected = Math.round(((hr - 7) / 14) * WATER_GOAL);
+        if (currentMl >= expected - 250) {
+          el.textContent = `On pace. About ${expected} ml expected by now.`;
+        } else {
+          el.textContent = `About ${expected - currentMl} ml behind pace. Have a glass soon.`;
+        }
+      }
+    }
+
+    function addWater(delta) {
+      const data = loadDay(datePicker.value);
+      data.water = Math.max(0, (data.water || 0) + delta);
+      saveDay(datePicker.value, data);
+      if (delta > 0) { showToast(`+${delta} ml logged. ${data.water} ml so far.`); buzz(20); }
+    }
+
+    function toggleCheck(key, checked) {
+      const data = loadDay(datePicker.value);
+      data.checks = data.checks || {};
+      data.checks[key] = checked;
+      if (checked) buzz(15);
+      saveDay(datePicker.value, data);
+    }
+
+    // ============== PAN 40 35-MIN BREAKFAST WAIT TIMER ==============
+    function handlePan40Check(checked) {
+      toggleCheck('med_pan40', checked);
+      if (checked && datePicker.value === getLocalDateStr()) {
+        const endAt = Date.now() + 35 * 60 * 1000;
+        localStorage.setItem('nasa_pan40_end', String(endAt));
+        if (NATIVE) { try { Android.scheduleOneShot(endAt, '💊 Pan 40 wait is over', '35 minutes done — safe to eat breakfast now!'); } catch (e) {} }
+        updatePanTimerUI();
+        showToast('Pan 40 logged. 35-minute countdown started.');
+      } else if (!checked) {
+        clearPanTimer();
+      }
+    }
+
+    function clearPanTimer() {
+      localStorage.removeItem('nasa_pan40_end');
+      if (NATIVE) { try { Android.cancelOneShot(); } catch (e) {} }
+      document.getElementById('panTimerPill').classList.remove('active');
+    }
+
+    function updatePanTimerUI() {
+      const raw = localStorage.getItem('nasa_pan40_end');
+      const pill = document.getElementById('panTimerPill');
+      if (!raw) { pill.classList.remove('active'); return; }
+      const remMs = Number(raw) - Date.now();
+      if (remMs <= 0) {
+        pill.classList.add('active');
+        document.getElementById('panTimerText').textContent = '35 minutes done. Safe to eat breakfast.';
+        return;
+      }
+      pill.classList.add('active');
+      const secs = Math.ceil(remMs / 1000);
+      const m = String(Math.floor(secs / 60)).padStart(2, '0');
+      const s = String(secs % 60).padStart(2, '0');
+      document.getElementById('panTimerText').textContent = `Wait ${m}:${s} before breakfast`;
+    }
+
+    // ============== PROTEIN & MEAL LOG ==============
+    function renderMealLog(meals) {
+      let totalProt = 0, totalCal = 0;
+      meals.forEach(m => {
+        totalProt += Number(m.prot || 0);
+        totalCal += Number(m.cal || 0);
+      });
+      document.getElementById('proteinBadge').textContent = `${totalProt} / ${PROTEIN_GOAL} g`;
+      document.getElementById('proteinBar').style.width = Math.min(100, (totalProt / PROTEIN_GOAL) * 100) + '%';
+      document.getElementById('calSummaryText').textContent = meals.length ? `Logged so far: ${totalCal} kcal and ${totalProt} g protein.` : 'Nothing logged yet.';
+
+      const list = document.getElementById('mealLogList');
+      list.innerHTML = '';
+      meals.forEach((m, idx) => {
+        const div = document.createElement('div');
+        div.className = 'meal-log-item';
+        div.innerHTML = `
+          <div>
+            <div style="font-weight:600;">${escapeHtml(m.name)}</div>
+            <div class="small-muted">${m.prot || 0} g protein, ${m.cal || 0} kcal</div>
+          </div>
+          <button class="sm secondary" onclick="deleteMealEntry(${idx})" aria-label="Delete ${escapeHtml(m.name)}">Delete</button>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    function addMealEntry(customName, customProt, customCal) {
+      const name = (customName !== undefined ? customName : document.getElementById('mealNameInput').value).trim();
+      const prot = Number(customProt !== undefined ? customProt : document.getElementById('mealProtInput').value) || 0;
+      const cal = Number(customCal !== undefined ? customCal : document.getElementById('mealCalInput').value) || 0;
+      if (!name) { showToast('Enter a meal name first.'); return; }
+
+      const data = loadDay(datePicker.value);
+      data.meals.push({ name, prot, cal, ts: Date.now() });
+      saveDay(datePicker.value, data);
+      if (customName === undefined) {
+        document.getElementById('mealNameInput').value = '';
+        document.getElementById('mealProtInput').value = '';
+        document.getElementById('mealCalInput').value = '';
+      }
+      showToast(`Logged: ${name} (+${prot}g protein)`);
+    }
+
+    function deleteMealEntry(idx) {
+      const data = loadDay(datePicker.value);
+      data.meals.splice(idx, 1);
+      saveDay(datePicker.value, data);
+    }
+
+    function saveField(field, value) {
+      const data = loadDay(datePicker.value);
+      data[field] = value;
+      saveDay(datePicker.value, data);
+      showToast('Saved!');
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[s]));
+    }
+
+    // ============== ZYLORIC 7-DAY TRIAL TRACKER ==============
+    function getZyloricDays() {
+      const raw = localStorage.getItem('nasa_zyloric_7d');
+      const arr = safeParse(raw, null);
+      return Array.isArray(arr) && arr.length === 7 ? arr : [false, false, false, false, false, false, false];
+    }
+
+    function renderZyloricTracker() {
+      const days = getZyloricDays();
+      const count = days.filter(Boolean).length;
+      const badge = document.getElementById('zyloricStatus');
+      badge.textContent = count >= 7 ? '7 / 7 · review due' : `${count} / 7 days`;
+      badge.className = count >= 7 ? 'badge ok' : 'badge warn';
+
+      const container = document.getElementById('zyloricDays');
+      container.innerHTML = '';
+      days.forEach((taken, idx) => {
+        const d = document.createElement('div');
+        d.className = 'z-day' + (taken ? ' taken' : '');
+        d.textContent = `D${idx + 1}`;
+        d.setAttribute('role', 'button'); d.setAttribute('aria-pressed', taken ? 'true' : 'false'); d.setAttribute('aria-label', `Day ${idx + 1}${taken ? ', taken' : ''}`);
+        d.onclick = () => {
+          days[idx] = !days[idx];
+          localStorage.setItem('nasa_zyloric_7d', JSON.stringify(days));
+          renderZyloricTracker();
+          if (days.filter(Boolean).length === 7) {
+            showToast('Day 7 complete. Check in with Dr. Shivakumar or DoctorC.');
+          }
+        };
+        container.appendChild(d);
+      });
+    }
+
+    // ============== SCREEN-OFF SAFE WALKING TIMER ==============
+    let timerInterval = null;
+
+    function loadWalkTimer() {
+      const raw = localStorage.getItem('nasa_walk_timer');
+      return safeParse(raw, null) || { running: false, startTime: null, elapsedMs: 0 };
+    }
+
+    function saveWalkTimer(state) {
+      localStorage.setItem('nasa_walk_timer', JSON.stringify(state));
+    }
+
+    function getElapsedSeconds() {
+      const st = loadWalkTimer();
+      const ms = st.elapsedMs + (st.running && st.startTime ? (Date.now() - st.startTime) : 0);
+      return Math.max(0, Math.floor(ms / 1000));
+    }
+
+    function updateTimerUI() {
+      const secs = getElapsedSeconds();
+      const m = String(Math.floor(secs / 60)).padStart(2, '0');
+      const s = String(secs % 60).padStart(2, '0');
+      document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+      const st = loadWalkTimer();
+      document.getElementById('walkToggleBtn').textContent = st.running ? 'Pause' : (secs > 0 ? 'Resume walk' : 'Start walk');
+    }
+
+    function ensureTimerTick() {
+      const st = loadWalkTimer();
+      if (st.running && !timerInterval) {
+        timerInterval = setInterval(updateTimerUI, 1000);
+      } else if (!st.running && timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      updateTimerUI();
+    }
+
+    function toggleTimer() {
+      const st = loadWalkTimer();
+      if (st.running) {
+        st.elapsedMs += Date.now() - st.startTime;
+        st.startTime = null;
+        st.running = false;
+      } else {
+        st.startTime = Date.now();
+        st.running = true;
+      }
+      saveWalkTimer(st);
+      ensureTimerTick();
+    }
+
+    function saveTimerToLog() {
+      const secs = getElapsedSeconds();
+      const addedMins = Math.round(secs / 60);
+      saveWalkTimer({ running: false, startTime: null, elapsedMs: 0 });
+      ensureTimerTick();
+      if (addedMins > 0) {
+        const data = loadDay(datePicker.value);
+        data.walkMins = (data.walkMins || 0) + addedMins;
+        saveDay(datePicker.value, data);
+        showToast(`Logged ${addedMins} min walk!`);
+      } else {
+        showToast('Timer reset');
+      }
+    }
+
+    function addWalkManual(mins) {
+      const data = loadDay(datePicker.value);
+      data.walkMins = (data.walkMins || 0) + mins;
+      saveDay(datePicker.value, data);
+      showToast(`+${mins} min walk added`);
+    }
+
+    // ============== VOICE QUICK LOG (WEB SPEECH API) ==============
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRec) {
+      document.getElementById('voiceQuickBtn').style.display = 'inline-block';
+      document.getElementById('aiMicBtn').style.display = 'inline-block';
+    }
+
+    function startVoiceQuickLog() {
+      if (!SpeechRec) return;
+      const rec = new SpeechRec();
+      rec.lang = 'en-IN';
+      rec.interimResults = false;
+      showToast('🎙️ Listening... say e.g. "add 500ml water" or "walked 20 min"');
+      rec.onresult = (e) => {
+        const txt = e.results[0][0].transcript.toLowerCase();
+        const waterMatch = txt.match(/(\d+)\s*(ml|water)/);
+        const walkMatch = txt.match(/walk\w*\s*(\d+)/) || txt.match(/(\d+)\s*min/);
+        if (waterMatch && (txt.includes('water') || txt.includes('ml'))) {
+          addWater(parseInt(waterMatch[1], 10));
+        } else if (walkMatch && txt.includes('walk')) {
+          addWalkManual(parseInt(walkMatch[1], 10));
+        } else {
+          jumpToAIChecker();
+          document.getElementById('aiPromptInput').value = e.results[0][0].transcript;
+          showToast('Sent to AI Coach — tap Rate Meal or Ask AI!');
+        }
+      };
+      rec.onerror = () => showToast('Voice capture cancelled.');
+      rec.start();
+    }
+
+    function startVoiceToAI() {
+      if (!SpeechRec) return;
+      const rec = new SpeechRec();
+      rec.lang = 'en-IN';
+      rec.interimResults = false;
+      showToast('🎙️ Speak your meal or question...');
+      rec.onresult = (e) => {
+        const box = document.getElementById('aiPromptInput');
+        box.value = (box.value ? box.value + ' ' : '') + e.results[0][0].transcript;
+      };
+      rec.onerror = () => showToast('Voice capture cancelled.');
+      rec.start();
+    }
+
+    // ============== GEMINI AI COACH & MULTIMODAL FOOD CHECKER ==============
+    let attachedPhotoBase64 = null;
+    let attachedPhotoMime = 'image/jpeg';
+
+    const FALLBACK_MODELS = ['gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemma-4-31b-it'];
+
+    function renderAISettingsUI() {
+      const key = localStorage.getItem('nasa_gemini_key') || '';
+      const model = localStorage.getItem('nasa_gemini_model') || 'gemini-4-hydrogen';
+      document.getElementById('geminiKeyInput').value = key;
+      document.getElementById('geminiModelSelect').value = model;
+      const badge = document.getElementById('aiKeyBadge');
+      if (key) {
+        badge.textContent = 'Connected';
+        badge.className = 'badge ok';
+        document.getElementById('aiSettingsDetails').open = false;
+      } else {
+        badge.textContent = 'Add key';
+        badge.className = 'badge warn';
+        document.getElementById('aiSettingsDetails').open = true;
+      }
+      renderAIChat();
+    }
+
+    function toggleKeyVis() {
+      const inp = document.getElementById('geminiKeyInput');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+      document.querySelector('[onclick="toggleKeyVis()"]').textContent = inp.type === 'password' ? 'Show' : 'Hide';
+    }
+
+    function saveAISettings(showMsg = true) {
+      const key = document.getElementById('geminiKeyInput').value.trim();
+      const model = document.getElementById('geminiModelSelect').value;
+      if (key) localStorage.setItem('nasa_gemini_key', key);
+      localStorage.setItem('nasa_gemini_model', model);
+      renderAISettingsUI();
+      if (showMsg) showToast('Key saved on this phone.');
+    }
+
+    function clearGeminiKey() {
+      localStorage.removeItem('nasa_gemini_key');
+      document.getElementById('geminiKeyInput').value = '';
+      renderAISettingsUI();
+      showToast('Key removed from this phone.');
+    }
+
+    function handlePhotoAttach(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 768;
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+            else { w = Math.round(w * maxDim / h); h = maxDim; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+          attachedPhotoBase64 = dataUrl.split(',')[1];
+          attachedPhotoMime = 'image/jpeg';
+          document.getElementById('photoPreviewImg').src = dataUrl;
+          document.getElementById('photoPreviewBox').classList.add('show');
+          showToast('Meal photo ready — tap Rate Meal!');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearAttachedPhoto() {
+      attachedPhotoBase64 = null;
+      document.getElementById('mealPhotoInput').value = '';
+      document.getElementById('photoPreviewBox').classList.remove('show');
+    }
+
+    function loadAIChat() {
+      const raw = localStorage.getItem('nasa_ai_chat_v3');
+      const parsedChat = safeParse(raw, null);
+      if (Array.isArray(parsedChat)) return parsedChat;
+      return [{
+        role: 'ai',
+        text: 'Vanakkam! Add your Gemini API key above. Then type a meal or snap a photo, in English, Tamil or Tanglish, and I will rate it for fissure safety, uric acid and blood sugar.'
+      }];
+    }
+
+    function saveAIChat(msgs) {
+      localStorage.setItem('nasa_ai_chat_v3', JSON.stringify(msgs.slice(-24)));
+      renderAIChat();
+    }
+
+    function clearAIChat() {
+      localStorage.removeItem('nasa_ai_chat_v3');
+      renderAIChat();
+      showToast('Chat cleared');
+    }
+
+    function renderAIChat() {
+      const box = document.getElementById('aiChatBox');
+      const msgs = loadAIChat();
+      box.innerHTML = '';
+      msgs.forEach((m, idx) => {
+        const div = document.createElement('div');
+        div.className = 'msg ' + m.role;
+        if (m.role === 'ai') div.innerHTML = richText(m.text); else div.textContent = m.text;
+        if (m.role === 'ai' && (m.model || m.mealSuggest)) {
+          const meta = document.createElement('div');
+          meta.className = 'msg-meta';
+          meta.innerHTML = `<span>${m.model ? escapeHtml(m.model) : ''}</span>`;
+          if (m.mealSuggest) {
+            const btn = document.createElement('button');
+            btn.className = 'sm';
+            btn.textContent = `Log it: ${m.mealSuggest.prot} g protein, ${m.mealSuggest.cal} kcal`;
+            btn.onclick = () => addMealEntry(m.mealSuggest.name, m.mealSuggest.prot, m.mealSuggest.cal);
+            meta.appendChild(btn);
+          }
+          div.appendChild(meta);
+        }
+        box.appendChild(div);
+      });
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function buildAnonymousDailyContext() {
+      const today = getLocalDateStr();
+      const d = loadDay(today);
+      const zCount = getZyloricDays().filter(Boolean).length;
+      const totProt = d.meals.reduce((s, m) => s + Number(m.prot || 0), 0);
+      const totCal = d.meals.reduce((s, m) => s + Number(m.cal || 0), 0);
+      const nowTime = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+      return `Local Time: ${nowTime} IST | Water: ${d.water}/3500 ml | Walk: ${d.walkMins}/35 min | Logged Protein: ${totProt}g (${totCal} kcal) | Sleep: ${d.sleep || 'not logged'} hrs | Gut/Fissure: ${d.gut} | Zyloric 7-day trial: ${zCount}/7 | Daily completion: ${calcDayScore(d)}%`;
+    }
+
+    function buildAnonymous7DayContext() {
+      const d = new Date();
+      const rows = [];
+      for (let i = 0; i < 7; i++) {
+        const ds = getLocalDateStr(d);
+        const raw = localStorage.getItem(storageKey(ds));
+        if (raw) {
+          const x = safeParse(raw, {}) || {};
+          rows.push(`${ds}: water=${x.water||0}ml, walk=${x.walkMins||0}m, sleep=${x.sleep||'-'}h, weight=${x.weight||'-'}kg, gut=${x.gut||'Calm'}`);
+        }
+        d.setDate(d.getDate() - 1);
+      }
+      return rows.length ? rows.reverse().join('\n') : 'No 7-day logs yet.';
+    }
+
+    async function callGeminiAPI(promptText, usePhoto = false) {
+      const apiKey = localStorage.getItem('nasa_gemini_key');
+      if (!apiKey) throw new Error('Please paste and save your free Gemini API key first.');
+
+      const primaryModel = localStorage.getItem('nasa_gemini_model') || 'gemini-4-hydrogen';
+      const tryList = [primaryModel, ...FALLBACK_MODELS.filter(m => m !== primaryModel)];
+
+      const systemText = `You are a concise, practical personal 60-day health & nutrition coach for a 36-year-old man in Coimbatore, India.
+Anonymous clinical context: HbA1c 6.2% (pre-diabetic), Uric Acid 7.9 mg/dL, 5mm left kidney stone history (2024), recurrent anal fissure, Grade I fatty liver history. Current regimen: Pan 40 (morning empty stomach), Vitamins (after breakfast), Zyloric (night after dinner). Prefers savory/tangy South Indian foods, avoids sugar (uses Stevia), dislikes sweet/chocolate shakes.
+Rules:
+1. Keep replies concise, actionable, and easy to read on a phone.
+2. Always prioritize mild spice (fissure-safe), low-purine (uric acid), high-fiber + hydration, and steady blood sugar.
+3. Understand English, Tamil, and Tanglish naturally.
+4. Never give unsafe medication dosing changes; defer medical changes to his doctor.`;
+
+      const userParts = [{ text: promptText }];
+      if (usePhoto && attachedPhotoBase64) {
+        userParts.push({
+          inlineData: { mimeType: attachedPhotoMime, data: attachedPhotoBase64 }
+        });
+      }
+
+      let lastErr = 'Gemini API error';
+      for (const model of tryList) {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+        const body = {
+          contents: [{ role: 'user', parts: userParts }],
+          generationConfig: { temperature: 0.4, maxOutputTokens: 2048 }
+        };
+        if (!model.startsWith('gemma-')) {
+          body.systemInstruction = { parts: [{ text: systemText }] };
+        } else {
+          body.contents[0].parts[0].text = systemText + '\n\n' + promptText;
+        }
+
+        let res;
+        try {
+          res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+            body: JSON.stringify(body)
+          });
+        } catch (netErr) {
+          lastErr = 'Network error — check your internet connection.';
+          continue;
+        }
+        const data = await res.json().catch(() => ({}));
+        if (res.ok) {
+          const parts = data.candidates?.[0]?.content?.parts || [];
+          const text = parts.filter(p => !p.thought && p.text).map(p => p.text).join('').trim();
+          if (text) return { text, model };
+          const reason = data.candidates?.[0]?.finishReason || 'EMPTY';
+          lastErr = `${model} returned empty (${reason})`;
+          continue;
+        }
+        lastErr = data.error?.message || `HTTP ${res.status}`;
+        if (res.status === 400 || res.status === 401 || res.status === 403) {
+          // Bad key or bad request — don't retry other models unless it's a model-not-found error
+          if (!lastErr.toLowerCase().includes('not found')) throw new Error(lastErr);
+        }
+      }
+      throw new Error(lastErr);
+    }
+
+    async function testGeminiKey() {
+      saveAISettings(false);
+      showToast('Testing Gemini connection...');
+      try {
+        const r = await callGeminiAPI('Reply in 5 words: Connection successful and ready.', false);
+        showToast(`Connected! (${r.model})`);
+      } catch (err) {
+        showToast('Error: ' + err.message);
+      }
+    }
+
+    async function sendAIMessage(mode) {
+      const inp = document.getElementById('aiPromptInput');
+      const rawText = inp.value.trim();
+      if (!rawText && !attachedPhotoBase64) {
+        showToast('Type a meal/question or attach a photo first.');
+        return;
+      }
+
+      const displayUser = rawText || '(Meal photo)';
+      const msgs = loadAIChat();
+      msgs.push({ role: 'user', text: (mode === 'food' ? 'Rate this meal: ' : '') + displayUser });
+      saveAIChat(msgs);
+
+      const usePhoto = !!attachedPhotoBase64;
+      let fullPrompt = `Today's live stats: ${buildAnonymousDailyContext()}\n\n`;
+      if (mode === 'food') {
+        fullPrompt += `Rate this meal for me: "${rawText || 'See attached photo'}".
+Reply strictly in this compact format:
+• Verdict: [Safe / Caution / Avoid]
+• Fissure Safety: [1 short line]
+• Uric Acid & Sugar: [1 short line]
+• Est. Macros: ~XXg protein, ~XXX kcal
+• Quick Tip/Swap: [1 short line]
+On the very last line, output ONLY: LOG_JSON:{"name":"short meal name","prot":20,"cal":300}`;
+      } else {
+        fullPrompt += `User question: ${rawText || 'Analyze this attached meal photo.'}`;
+      }
+
+      inp.value = '';
+      setAILoading(true);
+      try {
+        const res = await callGeminiAPI(fullPrompt, usePhoto);
+        clearAttachedPhoto();
+        let cleanText = res.text;
+        let mealSuggest = null;
+        const m = cleanText.match(/LOG_JSON:(\{[^\n]+\})/);
+        if (m) {
+          try {
+            mealSuggest = JSON.parse(m[1]);
+            cleanText = cleanText.replace(m[0], '').trim();
+          } catch (e) {}
+        }
+        const updated = loadAIChat();
+        updated.push({ role: 'ai', text: cleanText, model: res.model, mealSuggest });
+        saveAIChat(updated);
+      } catch (err) {
+        const updated = loadAIChat();
+        updated.push({ role: 'ai', text: '⚠️ ' + err.message });
+        saveAIChat(updated);
+        if (!inp.value) inp.value = rawText;
+      } finally {
+        setAILoading(false);
+      }
+    }
+
+    async function runQuickAI(type) {
+      const prompts = {
+        coach: {
+          label: 'Coach me now',
+          prompt: `Today's live stats: ${buildAnonymousDailyContext()}\nGive me a 3-bullet action plan for the rest of today (water, next meal/protein, walk, meds). Keep it under 90 words.`
+        },
+        nextmeal: {
+          label: 'Next meal ideas',
+          prompt: `Today's live stats: ${buildAnonymousDailyContext()}\nSuggest 2 quick Coimbatore-friendly options for my next meal right now (mild-spice, fissure-safe, low-purine, good protein, no sugar).`
+        },
+        weekly: {
+          label: '7-day insights',
+          prompt: `Here are my last 7 days of logs:\n${buildAnonymous7DayContext()}\nGive 3 sharp insights: what's going well, any pattern with water/gut/walk, and 1 focus for tomorrow.`
+        },
+        gut: {
+          label: 'Gut and fissure relief',
+          prompt: `Today's live stats: ${buildAnonymousDailyContext()}\nGive a calm 4-step fissure & acidity-safe gentle food + hydration plan for the next 24 hours.`
+        }
+      };
+      const cfg = prompts[type];
+      if (!cfg) return;
+
+      const msgs = loadAIChat();
+      msgs.push({ role: 'user', text: cfg.label });
+      saveAIChat(msgs);
+
+      setAILoading(true);
+      try {
+        const res = await callGeminiAPI(cfg.prompt, false);
+        const updated = loadAIChat();
+        updated.push({ role: 'ai', text: res.text, model: res.model });
+        saveAIChat(updated);
+      } catch (err) {
+        const updated = loadAIChat();
+        updated.push({ role: 'ai', text: '⚠️ ' + err.message });
+        saveAIChat(updated);
+      } finally {
+        setAILoading(false);
+      }
+    }
+
+    function setAILoading(loading) {
+      document.getElementById('btnSendAI').disabled = loading;
+      document.getElementById('btnCheckFood').disabled = loading;
+      document.getElementById('btnSendAI').setAttribute('aria-busy', loading ? 'true' : 'false');
+      const box = document.getElementById('aiChatBox');
+      const old = document.getElementById('aiTyping');
+      if (old) old.remove();
+      if (loading) {
+        const t = document.createElement('div');
+        t.id = 'aiTyping';
+        t.className = 'msg ai typing';
+        t.setAttribute('aria-label', 'Coach is typing');
+        t.innerHTML = '<span></span><span></span><span></span>';
+        box.appendChild(t);
+        box.scrollTop = box.scrollHeight;
+      }
+    }
+
+    // ============== REMINDERS & NOTIFICATIONS ==============
+    function loadReminderConfig() {
+      const raw = localStorage.getItem('nasa_reminders_v2');
+      const parsedCfg = safeParse(raw, null);
+      if (parsedCfg && Array.isArray(parsedCfg.items)) return parsedCfg;
+      return {
+        waterEnabled: true,
+        waterInterval: 120,
+        items: JSON.parse(JSON.stringify(DEFAULT_REMINDERS))
+      };
+    }
+
+    function saveReminderConfig(cfg) {
+      localStorage.setItem('nasa_reminders_v2', JSON.stringify(cfg));
+      syncNative();
+    }
+
+    function updatePermBadge() {
+      const badge = document.getElementById('permBadge');
+      if (NATIVE) {
+        const on = Android.notificationsEnabled();
+        badge.textContent = on ? 'On' : 'Off';
+        badge.className = on ? 'badge ok' : 'badge warn';
+        return;
+      }
+      if (!('Notification' in window)) {
+        badge.textContent = 'Not Supported';
+        badge.className = 'badge warn';
+      } else if (Notification.permission === 'granted') {
+        badge.textContent = 'Enabled ✓';
+        badge.className = 'badge ok';
+      } else if (Notification.permission === 'denied') {
+        badge.textContent = 'Blocked in Browser';
+        badge.className = 'badge warn';
+      } else {
+        badge.textContent = 'Tap Enable';
+        badge.className = 'badge warn';
+      }
+    }
+
+    async function requestNotifPermission() {
+      if (NATIVE) { Android.requestNotifPermission(); return; }
+      if (!('Notification' in window)) {
+        showToast('Notifications are not supported here.');
+        return;
+      }
+      const res = await Notification.requestPermission();
+      updatePermBadge();
+      if (res === 'granted') {
+        showToast('Notifications on');
+        fireNotification("60-Day Reset", "Your daily reminders are now active.");
+      } else {
+        showToast('Permission not granted. Use .ics Calendar Alarms instead.');
+      }
+    }
+
+    function playChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(660, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.15);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.35);
+      } catch (e) {}
+    }
+
+    async function fireNotification(title, body) {
+      if (NATIVE) { try { Android.notifyNow(title, body); } catch (e) {} return; }
+      playChime();
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+      const options = {
+        body,
+        icon: './icon-192.png',
+        badge: './icon-192.png',
+        vibrate: [200, 100, 200],
+        tag: title
+      };
+      try {
+        if ('serviceWorker' in navigator) {
+          const reg = await navigator.serviceWorker.ready;
+          if (reg && reg.showNotification) {
+            await reg.showNotification(title, options);
+            return;
+          }
+        }
+        new Notification(title, options);
+      } catch (e) {}
+    }
+
+    function sendTestNotification() {
+      if (NATIVE) {
+        if (!Android.notificationsEnabled()) { Android.requestNotifPermission(); return; }
+        Android.notifyNow('💧 Test Alert — 60-Day Reset', 'Your water, medicine, and diet reminders are working!');
+        showToast('Test notification sent!');
+        return;
+      }
+      if (!('Notification' in window) || Notification.permission !== 'granted') {
+        requestNotifPermission();
+        return;
+      }
+      fireNotification('💧 Test Alert — 60-Day Reset', 'Your water, medicine, and diet reminders are working!');
+      showToast('Test notification sent!');
+    }
+
+    function renderRemindersUI() {
+      updatePermBadge();
+      const cfg = loadReminderConfig();
+      document.getElementById('waterRemEnabled').checked = !!cfg.waterEnabled;
+      document.getElementById('waterRemInterval').value = String(cfg.waterInterval || 120);
+
+      const list = document.getElementById('reminderList');
+      list.innerHTML = '';
+      cfg.items.forEach((item, idx) => {
+        const row = document.createElement('div');
+        row.className = 'rem-row';
+        row.innerHTML = `
+          <div class="rem-left">
+            <input type="checkbox" ${item.enabled ? 'checked' : ''} aria-label="Enable ${escapeHtml(stripEmoji(item.title))}" onchange="toggleRemItem(${idx}, this.checked)" />
+            <div>
+              <div class="item-title">${escapeHtml(item.title)}</div>
+              <div class="item-note">${escapeHtml(item.body)}</div>
+            </div>
+          </div>
+          <input type="time" value="${item.time}" aria-label="Time for ${escapeHtml(stripEmoji(item.title))}" onchange="updateRemTime(${idx}, this.value)" />
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    function saveReminderSettings() {
+      const cfg = loadReminderConfig();
+      cfg.waterEnabled = document.getElementById('waterRemEnabled').checked;
+      cfg.waterInterval = parseInt(document.getElementById('waterRemInterval').value, 10) || 120;
+      saveReminderConfig(cfg);
+      showToast('Water reminders updated');
+    }
+
+    function toggleRemItem(idx, checked) {
+      const cfg = loadReminderConfig();
+      cfg.items[idx].enabled = checked;
+      saveReminderConfig(cfg);
+    }
+
+    function updateRemTime(idx, val) {
+      const cfg = loadReminderConfig();
+      cfg.items[idx].time = val;
+      saveReminderConfig(cfg);
+      showToast('Time saved');
+    }
+
+    function checkScheduledReminders() {
+      if (NATIVE) return; // native alarms handle reminders even when the app is closed
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+      const now = new Date();
+      const today = getLocalDateStr(now);
+      const nowMins = now.getHours() * 60 + now.getMinutes();
+
+      const firedKey = 'nasa_fired_' + today;
+      const fired = safeParse(localStorage.getItem(firedKey), {}) || {};
+      let changed = false;
+
+      const cfg = loadReminderConfig();
+
+      cfg.items.forEach(item => {
+        if (!item.enabled || !item.time) return;
+        const [hh, mm] = item.time.split(':').map(Number);
+        const targetMins = hh * 60 + mm;
+        if (nowMins >= targetMins && nowMins <= targetMins + 2 && !fired[item.id]) {
+          fireNotification(item.title, item.body);
+          fired[item.id] = true;
+          changed = true;
+        }
+      });
+
+      if (cfg.waterEnabled) {
+        const interval = cfg.waterInterval || 120;
+        const startMins = 9 * 60;
+        const endMins = 21 * 60;
+        if (nowMins >= startMins && nowMins <= endMins) {
+          const slot = Math.floor((nowMins - startMins) / interval);
+          const slotStart = startMins + slot * interval;
+          const slotKey = 'water_slot_' + slot;
+          if (nowMins >= slotStart && nowMins <= slotStart + 2 && !fired[slotKey]) {
+            const dayData = loadDay(today);
+            if ((dayData.water || 0) < WATER_GOAL) {
+              fireNotification('💧 Drink Water (250–500 ml)', `Today so far: ${dayData.water || 0} / ${WATER_GOAL} ml. Keep kidneys & digestion happy!`);
+            }
+            fired[slotKey] = true;
+            changed = true;
+          }
+        }
+      }
+
+      const glp = loadGlpConfig();
+      if (glp.enabled && now.getDay() === Number(glp.day)) {
+        const targetMins = 9 * 60;
+        if (nowMins >= targetMins && nowMins <= targetMins + 2 && !fired['glp_weekly']) {
+          fireNotification('💉 Weekly GLP-1 (Hepaglide) Day', `Dose: ${glp.dose || 'Prescribed'} • Next site: ${glp.site}`);
+          fired['glp_weekly'] = true;
+          changed = true;
+        }
+      }
+
+      if (changed) localStorage.setItem(firedKey, JSON.stringify(fired));
+    }
+
+    function exportCalendarICS() {
+      const cfg = loadReminderConfig();
+      const today = getLocalDateStr().replace(/-/g, '');
+      const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+      const esc = (t) => String(t).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+      let lines = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//Nasa 60-Day Reset//PWA v3//EN',
+        'CALSCALE:GREGORIAN'
+      ];
+
+      function addEvent(uid, title, desc, hhmm, rrule) {
+        const t = hhmm.replace(':', '') + '00';
+        lines.push(
+          'BEGIN:VEVENT',
+          `UID:${uid}@nasa60dayreset`,
+          `DTSTAMP:${stamp}`,
+          `DTSTART:${today}T${t}`,
+          `SUMMARY:${esc(title)}`,
+          `DESCRIPTION:${esc(desc)}`,
+          `RRULE:${rrule}`,
+          'BEGIN:VALARM',
+          'ACTION:DISPLAY',
+          `DESCRIPTION:${esc(title)}`,
+          'TRIGGER:PT0M',
+          'END:VALARM',
+          'END:VEVENT'
+        );
+      }
+
+      cfg.items.forEach(item => {
+        if (item.enabled && item.time) {
+          addEvent('rem-' + item.id, item.title, item.body, item.time, 'FREQ=DAILY;COUNT=60');
+        }
+      });
+
+      if (cfg.waterEnabled) {
+        const step = cfg.waterInterval || 120;
+        for (let m = 9 * 60; m <= 21 * 60; m += step) {
+          const hh = String(Math.floor(m / 60)).padStart(2, '0');
+          const mm = String(m % 60).padStart(2, '0');
+          addEvent(`water-${hh}${mm}`, '💧 Drink Water (250-500 ml)', 'Target 3-3.5L/day for kidneys & fissure.', `${hh}:${mm}`, 'FREQ=DAILY;COUNT=60');
+        }
+      }
+
+      lines.push('END:VCALENDAR');
+      downloadText('nasa-60day-reminders.ics', 'text/calendar;charset=utf-8', lines.join('\r\n'));
+      showToast('Calendar alarms downloaded! Tap file to import.');
+    }
+
+    // ============== PROGRESS, WEIGHT CHART & 60-DAY GRID ==============
+    function getAllLoggedDates() {
+      const dates = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith('nasa_reset_20')) {
+          dates.push(k.replace('nasa_reset_', ''));
+        }
+      }
+      return dates.sort();
+    }
+
+    function renderProgress() {
+      const dates = getAllLoggedDates();
+      document.getElementById('statDaysLogged').textContent = dates.length;
+
+      let streak = 0;
+      const d = new Date();
+      for (let i = 0; i < 60; i++) {
+        const ds = getLocalDateStr(d);
+        const dayData = loadDay(ds);
+        if (calcDayScore(dayData) >= 50) streak++;
+        else if (i > 0) break;
+        d.setDate(d.getDate() - 1);
+      }
+      document.getElementById('streakBadge').textContent = `${streak}-day streak`;
+
+      let wSum = 0, wCount = 0;
+      const wDate = new Date();
+      for (let i = 0; i < 7; i++) {
+        const ds = getLocalDateStr(wDate);
+        const raw = localStorage.getItem(storageKey(ds));
+        if (raw) {
+          const parsed = safeParse(raw, {}) || {};
+          wSum += (parsed.water || 0);
+          wCount++;
+        }
+        wDate.setDate(wDate.getDate() - 1);
+      }
+      document.getElementById('statAvgWater').textContent = wCount ? ((wSum / wCount) / 1000).toFixed(1) + ' L' : '—';
+
+      const weights = [];
+      dates.forEach(ds => {
+        const day = loadDay(ds);
+        if (day.weight && !isNaN(parseFloat(day.weight))) {
+          weights.push({ date: ds, val: parseFloat(day.weight) });
+        }
+      });
+      document.getElementById('statLatestWeight').textContent = weights.length ? weights[weights.length - 1].val.toFixed(1) : '—';
+      renderWeightChart(weights);
+
+      const grid = document.getElementById('heatmapGrid');
+      grid.innerHTML = '';
+      const startStr = localStorage.getItem('nasa_reset_start_date') || getLocalDateStr();
+      const [sy, sm, sd] = startStr.split('-').map(Number);
+      const todayStr = getLocalDateStr();
+      for (let i = 0; i < 60; i++) {
+        const cellDate = new Date(sy, sm - 1, sd + i);
+        const ds = getLocalDateStr(cellDate);
+        const score = calcDayScore(loadDay(ds));
+        const cell = document.createElement('div');
+        cell.className = 'hm-cell';
+        if (score >= 80) cell.classList.add('hm-l3');
+        else if (score >= 40) cell.classList.add('hm-l2');
+        else if (score > 0) cell.classList.add('hm-l1');
+        if (ds === todayStr) cell.classList.add('hm-today');
+        cell.textContent = i + 1;
+        cell.title = `${ds}: ${score}%`;
+        cell.setAttribute('role', 'button'); cell.setAttribute('aria-label', `Day ${i + 1}, ${score} percent done`);
+        cell.onclick = () => {
+          datePicker.value = ds;
+          renderToday();
+          switchTab('today', document.querySelectorAll('.nav-btn')[0]);
+          showToast(`Viewing day ${i + 1}`);
+        };
+        grid.appendChild(cell);
+      }
+
+      renderGlpUI();
+    }
+
+    function renderWeightChart(weights) {
+      const svg = document.getElementById('weightChart');
+      const cap = document.getElementById('chartCaption');
+      svg.innerHTML = '';
+      svg.style.display = weights.length < 2 ? 'none' : 'block';
+      if (weights.length < 2) {
+        cap.textContent = weights.length === 1
+          ? `Starting weight: ${weights[0].val} kg. Log it on one more day to see a trend.`
+          : 'Log your weight on two different days to see a trend line.';
+        return;
+      }
+      const vals = weights.map(w => w.val);
+      const min = Math.min(...vals) - 0.5;
+      const max = Math.max(...vals) + 0.5;
+      const span = max - min || 1;
+      const pts = weights.map((w, i) => {
+        const x = 14 + (i / (weights.length - 1)) * 292;
+        const y = 96 - ((w.val - min) / span) * 80;
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      });
+      svg.innerHTML = `
+        <polyline fill="none" style="stroke:var(--leaf)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${pts.join(' ')}" />
+        ${pts.map(p => {
+          const [cx, cy] = p.split(',');
+          return `<circle cx="${cx}" cy="${cy}" r="4" style="fill:var(--surface);stroke:var(--leaf)" stroke-width="2.5" />`;
+        }).join('')}
+      `;
+      const diff = (weights[weights.length - 1].val - weights[0].val).toFixed(1);
+      cap.textContent = `${weights[0].val} kg to ${weights[weights.length - 1].val} kg (${diff > 0 ? '+' : ''}${diff} kg change)`;
+    }
+
+    // ============== WEEKLY GLP-1 TRACKER ==============
+    function loadGlpConfig() {
+      const raw = localStorage.getItem('nasa_glp_v2');
+      return safeParse(raw, null) || { enabled: false, day: '0', dose: '0.25 mg', site: 'Left Abdomen', logs: [] };
+    }
+
+    function saveGlpConfig() {
+      const glp = loadGlpConfig();
+      glp.enabled = document.getElementById('glpEnabled').checked;
+      glp.day = document.getElementById('glpDay').value;
+      glp.dose = document.getElementById('glpDose').value;
+      glp.site = document.getElementById('glpSite').value;
+      localStorage.setItem('nasa_glp_v2', JSON.stringify(glp));
+      renderGlpUI();
+      syncNative();
+    }
+
+    function renderGlpUI() {
+      const glp = loadGlpConfig();
+      document.getElementById('glpEnabled').checked = !!glp.enabled;
+      document.getElementById('glpControls').style.display = glp.enabled ? 'block' : 'none';
+      const badge = document.getElementById('glpStatusBadge');
+      badge.textContent = glp.enabled ? 'On' : 'Off';
+      badge.className = glp.enabled ? 'badge ok' : 'badge';
+      document.getElementById('glpDay').value = glp.day || '0';
+      document.getElementById('glpDose').value = glp.dose || '';
+      document.getElementById('glpSite').value = glp.site || 'Left Abdomen';
+
+      const hist = document.getElementById('glpHistory');
+      if (glp.logs && glp.logs.length) {
+        const last = glp.logs.slice(-3).reverse();
+        hist.textContent = 'Recent doses: ' + last.map(l => `${l.date} (${l.dose}, ${l.site})`).join('; ');
+      } else {
+        hist.textContent = 'No doses logged yet. Tap "Log dose taken" after each injection.';
+      }
+    }
+
+    function logGlpShot() {
+      const glp = loadGlpConfig();
+      glp.logs = glp.logs || [];
+      glp.logs.push({ date: getLocalDateStr(), dose: glp.dose || 'Prescribed', site: glp.site });
+      glp.site = glp.site === 'Left Abdomen' ? 'Right Abdomen' : 'Left Abdomen';
+      localStorage.setItem('nasa_glp_v2', JSON.stringify(glp));
+      renderGlpUI();
+      syncNative();
+      showToast('Dose logged. Next site rotated.');
+    }
+
+    // ============== DOCTORC 7-DAY REPORT, CSV & BACKUP ==============
+    function copyDoctorCReport() {
+      const d = new Date();
+      let wSum = 0, walkSum = 0, sleepSum = 0, sleepN = 0, protSum = 0, days = 0;
+      const flares = [];
+      const weights = [];
+      for (let i = 0; i < 7; i++) {
+        const ds = getLocalDateStr(d);
+        const raw = localStorage.getItem(storageKey(ds));
+        if (raw) {
+          const data = loadDay(ds);
+          days++;
+          wSum += (data.water || 0);
+          walkSum += (data.walkMins || 0);
+          protSum += data.meals.reduce((s, m) => s + Number(m.prot || 0), 0);
+          if (data.sleep) { sleepSum += parseFloat(data.sleep); sleepN++; }
+          if (data.weight) weights.push(`${ds}: ${data.weight}kg`);
+          if (data.gut && data.gut !== 'Calm') flares.push(`${ds} (${data.gut})`);
+        }
+        d.setDate(d.getDate() - 1);
+      }
+      const zCount = getZyloricDays().filter(Boolean).length;
+      const report = [
+        `Nasa's 7-Day Health Summary (${getLocalDateStr()}):`,
+        `- Days Logged: ${days}/7`,
+        `- Avg Water: ${days ? (wSum / days / 1000).toFixed(2) : 0} L/day (Goal: 3.5L)`,
+        `- Avg Logged Protein: ${days ? Math.round(protSum / days) : 0} g/day`,
+        `- Total Walking: ${walkSum} mins (${days ? Math.round(walkSum / days) : 0} min/day)`,
+        `- Avg Sleep: ${sleepN ? (sleepSum / sleepN).toFixed(1) : '--'} hrs`,
+        `- Weight Logs: ${weights.length ? weights.reverse().join(', ') : 'Not logged'}`,
+        `- Zyloric 7-Day Trial: ${zCount}/7 taken`,
+        `- Gut/Fissure Notes: ${flares.length ? flares.join(', ') : 'Calm all week'}`
+      ].join('\n');
+
+      if (NATIVE) {
+        Android.copyText(report);
+      } else if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(report).then(() => showToast('7-Day DoctorC report copied!'));
+      } else {
+        prompt('Copy your 7-day report:', report);
+      }
+    }
+
+    function exportCSV() {
+      const dates = getAllLoggedDates();
+      if (!dates.length) { showToast('No days logged yet.'); return; }
+      const header = ['Date', 'Completion%', 'Water_ml', 'Walk_min', 'Protein_g', 'Calories_kcal', 'Weight_kg', 'Sleep_hrs', 'Gut_Status'];
+      const rows = [header.join(',')];
+      dates.forEach(ds => {
+        const d = loadDay(ds);
+        const prot = d.meals.reduce((s, m) => s + Number(m.prot || 0), 0);
+        const cal = d.meals.reduce((s, m) => s + Number(m.cal || 0), 0);
+        rows.push([ds, calcDayScore(d), d.water, d.walkMins, prot, cal, d.weight || '', d.sleep || '', d.gut || 'Calm'].join(','));
+      });
+      downloadText(`nasa-60day-log-${getLocalDateStr()}.csv`, 'text/csv;charset=utf-8', rows.join('\n'));
+      showToast('CSV exported!');
+    }
+
+    function exportBackup() {
+      const dump = {};
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        // Never export API key in backup file for safety
+        if (k && k.startsWith('nasa_') && k !== 'nasa_gemini_key') dump[k] = localStorage.getItem(k);
+      }
+      downloadText(`nasa-60day-backup-${getLocalDateStr()}.json`, 'application/json', JSON.stringify(dump, null, 2));
+      showToast('Backup JSON downloaded (API key excluded for safety)!');
+    }
+
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          Object.keys(data).forEach(k => {
+            if (k.startsWith('nasa_') && k !== 'nasa_gemini_key') localStorage.setItem(k, data[k]);
+          });
+          renderToday();
+          renderProgress();
+          syncNative();
+          showToast('Backup restored successfully!');
+        } catch (e) {
+          showToast('Invalid backup file.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // ============== GROCERY GUIDE ==============
+    function renderGroceries() {
+      const saved = safeParse(localStorage.getItem('nasa_groceries'), {}) || {};
+      const el = document.getElementById('groceryList');
+      el.innerHTML = '';
+      GROCERY_ITEMS.forEach((item, idx) => {
+        const checked = !!saved[idx];
+        const lbl = document.createElement('label');
+        lbl.className = 'check-item' + (checked ? ' done' : '');
+        lbl.innerHTML = `
+          <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleGrocery(${idx}, this.checked)" />
+          <div class="item-title" style="font-weight:500;">${item}</div>
+        `;
+        el.appendChild(lbl);
+      });
+    }
+
+    function toggleGrocery(idx, checked) {
+      const saved = safeParse(localStorage.getItem('nasa_groceries'), {}) || {};
+      saved[idx] = checked;
+      localStorage.setItem('nasa_groceries', JSON.stringify(saved));
+      renderGroceries();
+    }
+
+    // ============== INIT & PWA HOOKS ==============
+    datePicker.addEventListener('change', renderToday);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        checkDayRollover();
+        updateTimerUI();
+        updatePanTimerUI();
+        checkScheduledReminders();
+      }
+    });
+
+    applyWidgetChanges();
+    renderToday();
+    syncNative();
+    ensureTimerTick();
+    updatePanTimerUI();
+    setInterval(updatePanTimerUI, 1000);
+    setInterval(checkScheduledReminders, 20000);
+    setInterval(checkDayRollover, 30000);
+    setInterval(() => { try { renderNowCard(loadDay(datePicker.value)); updateDayLabel(); } catch (e) {} }, 60000);
+    setTimeout(checkScheduledReminders, 3000);
+
+    if ('serviceWorker' in navigator && !NATIVE) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    let deferredPrompt;
+    const installBtn = document.getElementById('installBtn');
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.style.display = 'inline-block';
+    });
+    installBtn.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installBtn.style.display = 'none';
+    });
+  </script>
+</body>
+</html>
