@@ -523,10 +523,9 @@
           </div>
           <div class="row-input">
             <select id="geminiModelSelect" aria-label="Model" onchange="saveAISettings(false)">
-              <option value="gemini-4-hydrogen">gemini-4-hydrogen (best free)</option>
-              <option value="gemini-3.8-flash">gemini-3.8-flash (fast, Tamil and Tanglish)</option>
-              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (highest quota)</option>
-              <option value="gemma-4-31b-it">gemma-4-31b-it (open-weight, free)</option>
+              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (fastest, recommended)</option>
+              <option value="gemini-3.8-flash">gemini-3.8-flash (smarter, slower)</option>
+              <option value="gemini-3.6-flash">gemini-3.6-flash (balanced)</option>
             </select>
           </div>
           <div class="btn-row" style="margin-top:10px;">
@@ -1401,11 +1400,18 @@
     let attachedPhotoBase64 = null;
     let attachedPhotoMime = 'image/jpeg';
 
-    const FALLBACK_MODELS = ['gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemma-4-31b-it'];
+    // Model IDs checked against Google's model list. Flash-Lite is fastest, so it is the default.
+    const VALID_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3.6-flash'];
+    const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
+    const FALLBACK_MODELS = VALID_MODELS;
+    function getSavedModel() {
+      const m = localStorage.getItem('nasa_gemini_model');
+      return VALID_MODELS.includes(m) ? m : DEFAULT_MODEL;
+    }
 
     function renderAISettingsUI() {
       const key = localStorage.getItem('nasa_gemini_key') || '';
-      const model = localStorage.getItem('nasa_gemini_model') || 'gemini-4-hydrogen';
+      const model = getSavedModel();
       document.getElementById('geminiKeyInput').value = key;
       document.getElementById('geminiModelSelect').value = model;
       const badge = document.getElementById('aiKeyBadge');
@@ -1549,68 +1555,115 @@
       return rows.length ? rows.reverse().join('\n') : 'No 7-day logs yet.';
     }
 
-    async function callGeminiAPI(promptText, usePhoto = false) {
+    async function callGeminiAPI(promptText, usePhoto = false, onChunk = null) {
       const apiKey = localStorage.getItem('nasa_gemini_key');
       if (!apiKey) throw new Error('Please paste and save your free Gemini API key first.');
 
-      const primaryModel = localStorage.getItem('nasa_gemini_model') || 'gemini-4-hydrogen';
+      const primaryModel = getSavedModel();
       const tryList = [primaryModel, ...FALLBACK_MODELS.filter(m => m !== primaryModel)];
 
       const systemText = `You are a concise, practical personal 60-day health & nutrition coach for a 36-year-old man in Coimbatore, India.
 Anonymous clinical context: HbA1c 6.2% (pre-diabetic), Uric Acid 7.9 mg/dL, 5mm left kidney stone history (2024), recurrent anal fissure, Grade I fatty liver history. Current regimen: Pan 40 (morning empty stomach), Vitamins (after breakfast), Zyloric (night after dinner). Prefers savory/tangy South Indian foods, avoids sugar (uses Stevia), dislikes sweet/chocolate shakes.
 Rules:
-1. Keep replies concise, actionable, and easy to read on a phone.
+1. Keep replies short: under 120 words unless asked for more. Easy to read on a phone.
 2. Always prioritize mild spice (fissure-safe), low-purine (uric acid), high-fiber + hydration, and steady blood sugar.
 3. Understand English, Tamil, and Tanglish naturally.
 4. Never give unsafe medication dosing changes; defer medical changes to his doctor.`;
 
       const userParts = [{ text: promptText }];
       if (usePhoto && attachedPhotoBase64) {
-        userParts.push({
-          inlineData: { mimeType: attachedPhotoMime, data: attachedPhotoBase64 }
-        });
+        userParts.push({ inlineData: { mimeType: attachedPhotoMime, data: attachedPhotoBase64 } });
       }
 
       let lastErr = 'Gemini API error';
       for (const model of tryList) {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
-        const body = {
-          contents: [{ role: 'user', parts: userParts }],
-          generationConfig: { temperature: 0.4, maxOutputTokens: 2048 }
-        };
-        if (!model.startsWith('gemma-')) {
-          body.systemInstruction = { parts: [{ text: systemText }] };
-        } else {
-          body.contents[0].parts[0].text = systemText + '\n\n' + promptText;
-        }
+        // First try with low "thinking" for speed. If the model rejects that setting, retry without it.
+        for (const lowThinking of [true, false]) {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`;
+          const generationConfig = { temperature: 0.4, maxOutputTokens: 1024 };
+          if (lowThinking) generationConfig.thinkingConfig = { thinkingLevel: 'low' };
+          const body = {
+            contents: [{ role: 'user', parts: userParts }],
+            systemInstruction: { parts: [{ text: systemText }] },
+            generationConfig
+          };
 
-        let res;
-        try {
-          res = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-            body: JSON.stringify(body)
-          });
-        } catch (netErr) {
-          lastErr = 'Network error — check your internet connection.';
-          continue;
-        }
-        const data = await res.json().catch(() => ({}));
-        if (res.ok) {
-          const parts = data.candidates?.[0]?.content?.parts || [];
-          const text = parts.filter(p => !p.thought && p.text).map(p => p.text).join('').trim();
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 25000);
+          let res;
+          try {
+            res = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+              body: JSON.stringify(body),
+              signal: ctrl.signal
+            });
+          } catch (netErr) {
+            clearTimeout(timer);
+            lastErr = netErr.name === 'AbortError' ? `${model} took too long, trying another model.` : 'Network error. Check your internet connection.';
+            break; // go to next model
+          }
+          clearTimeout(timer);
+
+          if (!res.ok) {
+            let data = await res.json().catch(() => ({}));
+            if (Array.isArray(data)) data = data[0] || {};
+            lastErr = data.error?.message || `HTTP ${res.status}`;
+            const low = lastErr.toLowerCase();
+            if (res.status === 400 && lowThinking && (low.includes('think') || low.includes('invalid json payload') || low.includes('unknown name'))) continue; // retry without thinking setting
+            if ((res.status === 400 || res.status === 401 || res.status === 403) && !low.includes('not found')) throw new Error(lastErr);
+            break; // 404 / 429 / 5xx: next model
+          }
+
+          // Stream the answer as it arrives
+          let full = '';
+          try {
+            if (res.body && res.body.getReader) {
+              const reader = res.body.getReader();
+              const dec = new TextDecoder();
+              let buf = '';
+              while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+                buf += dec.decode(value, { stream: true });
+                let idx;
+                while ((idx = buf.indexOf('\n')) >= 0) {
+                  const line = buf.slice(0, idx).trim();
+                  buf = buf.slice(idx + 1);
+                  if (!line.startsWith('data:')) continue;
+                  const j = line.slice(5).trim();
+                  if (!j || j === '[DONE]') continue;
+                  try {
+                    const o = JSON.parse(j);
+                    const parts = o.candidates?.[0]?.content?.parts || [];
+                    const t = parts.filter(p => !p.thought && p.text).map(p => p.text).join('');
+                    if (t) { full += t; if (onChunk) onChunk(full); }
+                  } catch (e) {}
+                }
+              }
+            }
+          } catch (streamErr) {
+            if (!full) { lastErr = 'The reply was interrupted. Please try again.'; break; }
+          }
+          const text = full.trim();
           if (text) return { text, model };
-          const reason = data.candidates?.[0]?.finishReason || 'EMPTY';
-          lastErr = `${model} returned empty (${reason})`;
-          continue;
-        }
-        lastErr = data.error?.message || `HTTP ${res.status}`;
-        if (res.status === 400 || res.status === 401 || res.status === 403) {
-          // Bad key or bad request — don't retry other models unless it's a model-not-found error
-          if (!lastErr.toLowerCase().includes('not found')) throw new Error(lastErr);
+          lastErr = `${model} returned an empty reply.`;
+          break;
         }
       }
       throw new Error(lastErr);
+    }
+
+    // Shows the reply building up live inside the typing bubble
+    function liveChunkHandler() {
+      return (partial) => {
+        const el = document.getElementById('aiTyping');
+        if (!el) return;
+        el.classList.remove('typing');
+        el.innerHTML = richText(partial.replace(/LOG_JSON:.*$/s, '').trim());
+        const box = document.getElementById('aiChatBox');
+        box.scrollTop = box.scrollHeight;
+      };
     }
 
     async function testGeminiKey() {
@@ -1655,7 +1708,7 @@ On the very last line, output ONLY: LOG_JSON:{"name":"short meal name","prot":20
       inp.value = '';
       setAILoading(true);
       try {
-        const res = await callGeminiAPI(fullPrompt, usePhoto);
+        const res = await callGeminiAPI(fullPrompt, usePhoto, liveChunkHandler());
         clearAttachedPhoto();
         let cleanText = res.text;
         let mealSuggest = null;
@@ -1707,7 +1760,7 @@ On the very last line, output ONLY: LOG_JSON:{"name":"short meal name","prot":20
 
       setAILoading(true);
       try {
-        const res = await callGeminiAPI(cfg.prompt, false);
+        const res = await callGeminiAPI(cfg.prompt, false, liveChunkHandler());
         const updated = loadAIChat();
         updated.push({ role: 'ai', text: res.text, model: res.model });
         saveAIChat(updated);
