@@ -39,7 +39,8 @@
       --hero-dim: rgba(242, 248, 243, 0.8);
       --hm1: #CFE5D4; --hm2: #8FCBA3; --hm3: #1F6B4A;
       --focus: #1F5FBF;
-      --shadow: 0 1px 2px rgba(20, 35, 29, 0.06), 0 6px 18px rgba(20, 35, 29, 0.05);
+      --shadow: none;
+      --water-soft: #DCEBF3; --hl-border: #E3C676; --ai-border: #AEB6E6;
     }
     /* Dark values are declared twice: system setting (auto) and manual override */
     @media (prefers-color-scheme: dark) {
@@ -53,6 +54,7 @@
         --hero: #1A3B2E; --on-hero: #EAF4ED; --hero-dim: rgba(234, 244, 237, 0.82);
         --hm1: #21402F; --hm2: #2E7A53; --hm3: #4FC38A;
         --focus: #8DB8FF; --shadow: none;
+      --water-soft: #1B3442; --hl-border: #6B5420; --ai-border: #3E4580;
       }
     }
     :root[data-theme="dark"] {
@@ -65,6 +67,7 @@
       --hero: #1A3B2E; --on-hero: #EAF4ED; --hero-dim: rgba(234, 244, 237, 0.82);
       --hm1: #21402F; --hm2: #2E7A53; --hm3: #4FC38A;
       --focus: #8DB8FF; --shadow: none;
+      --water-soft: #1B3442; --hl-border: #6B5420; --ai-border: #3E4580;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -84,9 +87,9 @@
     .ic.sm { width: 18px; height: 18px; }
 
     /* ---------- App bar ---------- */
-    .appbar { padding: 18px 16px 6px; max-width: 560px; margin: 0 auto; }
+    .appbar { padding: 12px 12px 4px; max-width: 560px; margin: 0 auto; }
     .appbar-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-    .greet { font-size: 1.45rem; font-weight: 700; letter-spacing: -0.01em; line-height: 1.2; }
+    .greet { font-size: 1.25rem; font-weight: 700; line-height: 1.2; }
     .sub { font-size: 0.9rem; color: var(--muted); margin-top: 2px; }
     .appbar-actions { display: flex; gap: 4px; align-items: center; }
     .icon-btn {
@@ -99,19 +102,19 @@
     .day-label {
       position: relative; flex: 1; text-align: center; font-weight: 650; font-size: 1rem;
       background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
-      min-height: 44px; display: grid; place-items: center; padding: 0 12px; box-shadow: var(--shadow);
+      min-height: 44px; display: grid; place-items: center; padding: 0 8px; white-space: nowrap;
     }
     .day-label input[type="date"] { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; border: 0; }
     #installBtn { display: none; min-height: 36px; padding: 0 14px; border-radius: 999px; font-size: 0.85rem; }
 
-    main { max-width: 560px; margin: 0 auto; padding: 12px 16px 16px; }
-    .tab-view { display: none; flex-direction: column; gap: 14px; }
+    main { max-width: 560px; margin: 0 auto; padding: 8px 12px 12px; }
+    .tab-view { display: none; flex-direction: column; gap: 10px; }
     .tab-view.active { display: flex; }
 
     /* ---------- Cards ---------- */
     .card {
-      background: var(--surface); border: 1px solid var(--line); border-radius: 22px;
-      padding: 18px; box-shadow: var(--shadow);
+      background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
+      padding: 14px;
     }
     .card h2 {
       margin: 0 0 12px; font-size: 1.05rem; font-weight: 700; letter-spacing: -0.005em;
@@ -122,11 +125,11 @@
       width: 34px; height: 34px; border-radius: 11px; display: inline-grid; place-items: center;
       background: var(--leaf-soft); color: var(--leaf-ink); flex: none;
     }
-    .hico.water { background: color-mix(in srgb, var(--water) 16%, transparent); color: var(--water); }
+    .hico.water { background: var(--water-soft); color: var(--water); }
     .hico.warm { background: var(--turmeric-soft); color: var(--turmeric-ink); }
     .hico.ai { background: var(--ai-soft); color: var(--ai-ink); }
-    .card.highlight { border-color: color-mix(in srgb, var(--turmeric) 55%, var(--line)); }
-    .card.ai-card { border-color: color-mix(in srgb, var(--ai) 40%, var(--line)); }
+    .card.highlight { border-color: var(--hl-border); }
+    .card.ai-card { border-color: var(--ai-border); }
 
     .badge {
       font-size: 0.8rem; font-weight: 650; background: var(--leaf-soft); color: var(--leaf-ink);
@@ -144,9 +147,8 @@
       background: var(--leaf); color: var(--on-leaf); border: none; border-radius: 14px;
       min-height: 46px; padding: 0 16px; cursor: pointer;
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      transition: transform 0.12s ease, background-color 0.15s ease;
     }
-    button:active { transform: scale(0.97); }
+    button:active { opacity: 0.8; }
     button.secondary { background: var(--surface-2); color: var(--ink); }
     button.outline { background: transparent; color: var(--ink); border: 1.5px solid var(--line); }
     button.ai-btn { background: var(--ai); color: var(--on-ai); }
@@ -180,14 +182,13 @@
 
     /* ---------- Now card (hero) ---------- */
     .now-card {
-      background: var(--hero); color: var(--on-hero); border-radius: 30px; padding: 22px 22px 20px;
-      box-shadow: var(--shadow);
+      background: var(--hero); color: var(--on-hero); border-radius: 22px; padding: 16px 16px 14px;
     }
     .now-kicker { font-size: 0.95rem; color: var(--hero-dim); font-weight: 600; }
-    .now-time { font-size: 2.9rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; color: var(--turmeric); font-variant-numeric: tabular-nums; margin-top: 4px; }
-    .now-title { font-size: 1.35rem; font-weight: 700; line-height: 1.25; margin-top: 8px; }
+    .now-time { font-size: 2.3rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; color: var(--turmeric); font-variant-numeric: tabular-nums; margin-top: 4px; }
+    .now-title { font-size: 1.2rem; font-weight: 700; line-height: 1.25; margin-top: 8px; }
     .now-body { font-size: 0.98rem; color: var(--hero-dim); margin-top: 6px; line-height: 1.45; max-width: 46ch; }
-    .rhythm { display: flex; align-items: center; margin: 20px 0 6px; }
+    .rhythm { display: flex; align-items: center; margin: 14px 0 6px; }
     .pulli { flex: 1; display: flex; justify-content: center; align-items: center; position: relative; height: 18px; }
     .pulli::before { content: ""; position: absolute; left: -50%; right: 50%; top: 50%; height: 2px; margin-top: -1px; background: rgba(242, 248, 243, 0.3); }
     .pulli:first-child::before { display: none; }
@@ -196,7 +197,7 @@
     .pulli.done i { background: var(--turmeric); border-color: var(--turmeric); }
     .pulli.now i { width: 16px; height: 16px; background: var(--on-hero); border-color: var(--turmeric); box-shadow: 0 0 0 4px rgba(242, 185, 59, 0.35); }
     .now-foot { display: flex; justify-content: space-between; gap: 12px; font-size: 0.88rem; color: var(--hero-dim); margin-bottom: 16px; }
-    .now-btn { width: 100%; min-height: 56px; font-size: 1.05rem; border-radius: 18px; background: var(--turmeric); color: var(--on-turmeric); }
+    .now-btn { width: 100%; min-height: 52px; font-size: 1.05rem; border-radius: 14px; background: var(--turmeric); color: var(--on-turmeric); }
     .now-btn[hidden] { display: none; }
 
     /* ---------- Water ring ---------- */
@@ -204,7 +205,7 @@
     .ring { position: relative; width: 132px; height: 132px; flex: none; }
     .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
     .ring .track { fill: none; stroke: var(--surface-2); stroke-width: 12; }
-    .ring .fill { fill: none; stroke: var(--water); stroke-width: 12; stroke-linecap: round; stroke-dasharray: 326.73; stroke-dashoffset: 326.73; transition: stroke-dashoffset 0.5s ease; }
+    .ring .fill { fill: none; stroke: var(--water); stroke-width: 12; stroke-linecap: round; stroke-dasharray: 326.73; stroke-dashoffset: 326.73; }
     .ring-label { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
     .ring-num { font-size: 1.8rem; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1; }
     .ring-of { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
@@ -214,14 +215,16 @@
     .water-btns .undo { grid-column: 1 / -1; min-height: 38px; font-size: 0.85rem; }
 
     .progress-bg { height: 12px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin: 6px 0 10px; }
-    .progress-fill { height: 100%; width: 0%; background: var(--leaf); border-radius: 999px; transition: width 0.4s ease; }
+    .progress-fill { height: 100%; width: 0%; background: var(--leaf); border-radius: 999px; }
+    .progress-fill.water { background: var(--water); }
     .progress-fill.protein { background: var(--turmeric); }
 
     /* ---------- Checklist rows ---------- */
-    .check-item { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--line); cursor: pointer; min-height: 56px; }
+    .check-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); cursor: pointer; min-height: 56px; }
     .check-item:last-child { border-bottom: none; padding-bottom: 0; }
     .item-title { font-size: 1rem; font-weight: 650; }
-    .item-note { font-size: 0.88rem; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+    .item-note { font-size: 0.85rem; color: var(--muted); margin-top: 1px; line-height: 1.35; }
+    .check-item .item-note { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
     .done .item-title { text-decoration: line-through; text-decoration-thickness: 1.5px; color: var(--muted); }
     .done .item-note { opacity: 0.8; }
     .group-label { font-size: 0.9rem; font-weight: 650; color: var(--muted); margin: 0 0 2px; }
@@ -238,10 +241,10 @@
     .meal-log-item:last-child { border-bottom: none; }
 
     /* ---------- AI coach ---------- */
-    .quick-chips { display: flex; gap: 8px; overflow-x: auto; flex-wrap: nowrap; margin: 0 -18px 12px; padding: 0 18px 2px; scrollbar-width: none; }
+    .quick-chips { display: flex; gap: 8px; overflow-x: auto; flex-wrap: nowrap; margin: 0 -12px; padding: 0 12px 2px; scrollbar-width: none; }
     .quick-chips::-webkit-scrollbar { display: none; }
     .chip { flex: 0 0 auto; background: var(--surface-2); color: var(--ink); border-radius: 999px; padding: 0 16px; min-height: 40px; font-size: 0.9rem; font-weight: 600; }
-    .chat-box { display: flex; flex-direction: column; gap: 10px; min-height: 180px; max-height: 50vh; overflow-y: auto; padding: 2px 0 6px; margin-bottom: 12px; }
+    .chat-box { display: flex; flex-direction: column; gap: 8px; padding: 0 0 6px; }
     .msg { padding: 12px 14px; font-size: 0.97rem; line-height: 1.5; white-space: pre-wrap; word-wrap: break-word; max-width: 92%; }
     .msg.user { background: var(--leaf); color: var(--on-leaf); border-radius: 20px 20px 6px 20px; align-self: flex-end; }
     .msg.ai { background: var(--surface-2); border-radius: 20px 20px 20px 6px; align-self: flex-start; }
@@ -285,7 +288,7 @@
       position: fixed; bottom: 92px; left: 50%; transform: translateX(-50%) translateY(8px);
       background: var(--ink); color: var(--bg); padding: 12px 18px; border-radius: 16px;
       font-size: 0.92rem; font-weight: 600; box-shadow: 0 6px 20px rgba(0,0,0,0.3);
-      opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease; z-index: 50; max-width: 92%; text-align: center;
+      opacity: 0; pointer-events: none; z-index: 50; max-width: 92%; text-align: center;
     }
     #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
@@ -294,11 +297,31 @@
       position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface); border-top: 1px solid var(--line);
       display: grid; grid-template-columns: repeat(5, 1fr); z-index: 30; padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
     }
-    .nav-btn { background: transparent; color: var(--muted); min-height: 60px; padding: 0; flex-direction: column; gap: 4px; font-size: 0.78rem; font-weight: 650; border-radius: 16px; }
-    .nav-btn .ico { width: 58px; height: 32px; border-radius: 16px; display: grid; place-items: center; transition: background-color 0.2s ease; }
+    .nav-btn { background: transparent; color: var(--muted); min-height: 56px; padding: 0; flex-direction: column; gap: 4px; font-size: 0.78rem; font-weight: 650; border-radius: 16px; }
+    .nav-btn .ico { width: 58px; height: 32px; border-radius: 16px; display: grid; place-items: center ; }
     .nav-btn.active { color: var(--ink); }
     .nav-btn.active .ico { background: var(--leaf-soft); color: var(--leaf-ink); }
 
+    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .row-between h2 { margin: 0; }
+    .water-num { font-size: 0.95rem; color: var(--muted); white-space: nowrap; }
+    .water-num b { font-size: 1.5rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .fold summary { list-style: none; display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.05rem; min-height: 44px; color: var(--ink); cursor: pointer; }
+    .fold summary::-webkit-details-marker { display: none; }
+    .fold summary::after { content: "+"; margin-left: auto; font-size: 1.4rem; color: var(--muted); }
+    .fold[open] summary::after { content: "–"; }
+    .fold[open] summary { margin-bottom: 8px; }
+    .fold summary .badge { margin-left: auto; }
+    .fold summary .badge + * { margin-left: 0; }
+    .chat-wrap { display: flex; flex-direction: column; }
+    .composer { position: sticky; bottom: calc(72px + env(safe-area-inset-bottom)); background: var(--bg); padding: 8px 0 6px; z-index: 5; }
+    .seg { display: flex; gap: 6px; margin-bottom: 8px; align-items: center; }
+    .seg-btn { min-height: 36px; padding: 0 14px; border-radius: 999px; background: var(--surface-2); color: var(--ink); font-size: 0.88rem; }
+    .seg-btn.active { background: var(--ai); color: var(--on-ai); }
+    .seg-btn.plain { margin-left: auto; background: transparent; color: var(--muted); }
+    .compose-row { display: flex; gap: 8px; align-items: flex-end; }
+    .compose-row textarea { flex: 1; min-height: 46px; max-height: 120px; padding: 11px 12px; }
+    .send-btn { background: var(--ai); color: var(--on-ai); }
     @media (prefers-reduced-motion: reduce) {
       * { transition: none !important; animation: none !important; }
     }
@@ -338,7 +361,6 @@
         <div class="sub" id="dayCount">Day 1 of 60</div>
       </div>
       <div class="appbar-actions">
-        <button class="icon-btn" id="voiceQuickBtn" onclick="startVoiceQuickLog()" aria-label="Voice quick log" style="display:none;"><svg class="ic"><use href="#i-mic"/></svg></button>
         <button class="icon-btn" id="themeBtn" onclick="cycleTheme()" aria-label="Change theme"><svg class="ic" id="themeIcon"><use href="#i-auto"/></svg></button>
         <button id="installBtn">Install</button>
       </div>
@@ -347,7 +369,7 @@
       <button class="icon-btn secondary" onclick="shiftDay(-1)" aria-label="Previous day"><svg class="ic"><use href="#i-left"/></svg></button>
       <label class="day-label"><span id="dayLabel">Today</span><input type="date" id="datePicker" aria-label="Choose date" /></label>
       <button class="icon-btn secondary" onclick="shiftDay(1)" aria-label="Next day"><svg class="ic"><use href="#i-right"/></svg></button>
-      <span class="badge" id="scoreBadge">0% done</span>
+      <span class="badge" id="scoreBadge">0%</span>
     </div>
   </header>
 
@@ -368,118 +390,70 @@
 
       <!-- Water -->
       <section class="card">
-        <h2><span class="hico water"><svg class="ic sm"><use href="#i-drop"/></svg></span>Water</h2>
-        <div class="water-wrap">
-          <div class="ring" role="img" aria-label="Water progress">
-            <svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="52"/><circle class="fill" id="waterRing" cx="60" cy="60" r="52"/></svg>
-            <div class="ring-label"><div class="ring-num" id="waterNum">0</div><div class="ring-of" id="waterText">of 3500 ml</div></div>
-          </div>
-          <div class="water-side">
-            <div class="small-muted" id="waterPaceText">Goal: 3.5 L a day for your kidneys and softer stools.</div>
-            <div class="water-btns">
-              <button onclick="addWater(250)">+250 ml</button>
-              <button onclick="addWater(500)">+500 ml</button>
-              <button class="outline undo" onclick="addWater(-250)">Undo 250 ml</button>
-            </div>
-          </div>
+        <div class="row-between">
+          <h2><span class="hico water"><svg class="ic sm"><use href="#i-drop"/></svg></span>Water</h2>
+          <div class="water-num"><b id="waterNum">0</b> <span id="waterText">of 3500 ml</span></div>
+        </div>
+        <div class="progress-bg"><div class="progress-fill water" id="waterBar"></div></div>
+        <div class="small-muted" id="waterPaceText"></div>
+        <div class="btn-row" style="margin-top:10px;">
+          <button onclick="addWater(250)">+250 ml</button>
+          <button onclick="addWater(500)">+500 ml</button>
+          <button class="outline sm" onclick="addWater(-250)" aria-label="Undo 250 ml">Undo</button>
         </div>
       </section>
 
-      <!-- Medicines -->
+      <!-- Checklist -->
       <section class="card">
-        <h2><span class="hico warm"><svg class="ic sm"><use href="#i-pill"/></svg></span>Medicines</h2>
+        <h2><span class="hico"><svg class="ic sm"><use href="#i-today"/></svg></span>Today's checklist</h2>
         <label class="check-item" data-key="med_pan40">
           <input type="checkbox" onchange="handlePan40Check(this.checked)" />
-          <div>
-            <div class="item-title">Pan 40</div>
-            <div class="item-note">Morning, empty stomach. Wait 35 minutes before breakfast.</div>
-          </div>
+          <div><div class="item-title">Pan 40</div><div class="item-note">Empty stomach. Wait 35 minutes before breakfast.</div></div>
         </label>
         <div class="pan-pill" id="panTimerPill">
           <span id="panTimerText">Wait 35:00 before breakfast</span>
           <button class="sm secondary" onclick="clearPanTimer()">Dismiss</button>
         </div>
-        <label class="check-item" data-key="med_vitamins">
-          <input type="checkbox" onchange="toggleCheck('med_vitamins', this.checked)" />
-          <div>
-            <div class="item-title">Vitamin tablets</div>
-            <div class="item-note">After breakfast, on a full stomach.</div>
-          </div>
-        </label>
-        <label class="check-item" data-key="med_zyloric">
-          <input type="checkbox" onchange="toggleCheck('med_zyloric', this.checked)" />
-          <div>
-            <div class="item-title">Zyloric</div>
-            <div class="item-note">Night, after dinner, with a full glass of water.</div>
-          </div>
-        </label>
-      </section>
-
-      <!-- Meals -->
-      <section class="card">
-        <h2><span class="hico"><svg class="ic sm"><use href="#i-fork"/></svg></span>Meals</h2>
         <label class="check-item" data-key="meal_bf">
           <input type="checkbox" onchange="toggleCheck('meal_bf', this.checked)" />
-          <div>
-            <div class="item-title">Breakfast, 8:30 AM</div>
-            <div class="item-note">3 eggs or mild paneer with papaya, cucumber or 1–2 idlis. Tea or coffee with Stevia after.</div>
-          </div>
+          <div><div class="item-title">Breakfast, 8:30 AM</div><div class="item-note">3 eggs or mild paneer with papaya, cucumber or 1–2 idlis.</div></div>
+        </label>
+        <label class="check-item" data-key="med_vitamins">
+          <input type="checkbox" onchange="toggleCheck('med_vitamins', this.checked)" />
+          <div><div class="item-title">Vitamin tablets</div><div class="item-note">After breakfast, on a full stomach.</div></div>
         </label>
         <label class="check-item" data-key="meal_mid">
           <input type="checkbox" onchange="toggleCheck('meal_mid', this.checked)" />
-          <div>
-            <div class="item-title">Mid-morning, 11:30 AM</div>
-            <div class="item-note">Mild buttermilk with soaked seeds, or ripe papaya.</div>
-          </div>
+          <div><div class="item-title">Mid-morning, 11:30 AM</div><div class="item-note">Mild buttermilk with soaked seeds, or ripe papaya.</div></div>
         </label>
         <label class="check-item" data-key="meal_lunch">
           <input type="checkbox" onchange="toggleCheck('meal_lunch', this.checked)" />
-          <div>
-            <div class="item-title">Lunch, 1:30 PM</div>
-            <div class="item-note">Half gourds and vegetables, a quarter mild protein, a quarter rice or phulka, plus curd.</div>
-          </div>
+          <div><div class="item-title">Lunch, 1:30 PM</div><div class="item-note">Half vegetables, quarter mild protein, quarter rice or phulka, curd.</div></div>
         </label>
         <label class="check-item" data-key="meal_snack">
           <input type="checkbox" onchange="toggleCheck('meal_snack', this.checked)" />
-          <div>
-            <div class="item-title">Evening snack, 5:00 PM</div>
-            <div class="item-note">Roasted makhana or sundal, with tea or black coffee and Stevia.</div>
-          </div>
+          <div><div class="item-title">Evening snack, 5:00 PM</div><div class="item-note">Roasted makhana or sundal, tea or black coffee with Stevia.</div></div>
         </label>
         <label class="check-item" data-key="meal_dinner">
           <input type="checkbox" onchange="toggleCheck('meal_dinner', this.checked)" />
-          <div>
-            <div class="item-title">Early dinner, 7:30–8:00 PM</div>
-            <div class="item-note">Light, mildly spiced protein with vegetables. Finish 2–3 hours before sleep.</div>
-          </div>
+          <div><div class="item-title">Early dinner, 7:30–8:00 PM</div><div class="item-note">Light, mild protein with vegetables. Finish 2–3 hours before sleep.</div></div>
         </label>
-      </section>
-
-      <!-- Protein log -->
-      <section class="card">
-        <h2><span class="hico warm"><svg class="ic sm"><use href="#i-fork"/></svg></span>Protein log <span class="badge warn" id="proteinBadge">0 / 90 g</span></h2>
-        <div class="progress-bg"><div class="progress-fill protein" id="proteinBar"></div></div>
-        <div class="small-muted" id="calSummaryText">Nothing logged yet.</div>
-        <div class="row-input">
-          <input type="text" id="mealNameInput" placeholder="Meal, e.g. 3 eggs and papaya" aria-label="Meal name" style="flex:2 1 100%;" />
-          <input type="number" id="mealProtInput" placeholder="Protein (g)" aria-label="Protein in grams" min="0" max="200" inputmode="numeric" />
-          <input type="number" id="mealCalInput" placeholder="Calories" aria-label="Calories" min="0" max="2500" inputmode="numeric" />
-        </div>
-        <div class="btn-row" style="margin-top:10px;">
-          <button onclick="addMealEntry()">Log meal</button>
-          <button class="ai-btn" onclick="jumpToAIChecker()"><svg class="ic sm"><use href="#i-coach"/></svg>Ask AI to rate it</button>
-        </div>
-        <div id="mealLogList" style="margin-top:10px;"></div>
+        <label class="check-item" data-key="med_zyloric">
+          <input type="checkbox" onchange="toggleCheck('med_zyloric', this.checked)" />
+          <div><div class="item-title">Zyloric</div><div class="item-note">After dinner, with a full glass of water.</div></div>
+        </label>
       </section>
 
       <!-- Walk -->
       <section class="card" id="walkCard">
-        <h2><span class="hico"><svg class="ic sm"><use href="#i-walk"/></svg></span>Walk <span class="badge" id="walkBadge">0 / 35 min</span></h2>
+        <div class="row-between">
+          <h2><span class="hico"><svg class="ic sm"><use href="#i-walk"/></svg></span>Walk</h2>
+          <span class="badge" id="walkBadge">0 / 35 min</span>
+        </div>
         <div class="timer-display" id="timerDisplay" role="timer">00:00</div>
-        <div class="small-muted" style="text-align:center; margin-bottom:12px;">The timer keeps counting when your screen is off.</div>
         <div class="btn-row">
           <button id="walkToggleBtn" onclick="toggleTimer()">Start walk</button>
-          <button class="secondary" onclick="saveTimerToLog()">Save and reset</button>
+          <button class="secondary" onclick="saveTimerToLog()">Save</button>
           <button class="outline" onclick="addWalkManual(15)">+15 min</button>
         </div>
       </section>
@@ -500,71 +474,81 @@
         </div>
       </section>
 
-      <!-- Zyloric trial -->
-      <section class="card highlight" id="zyloricCard">
-        <h2><span class="hico warm"><svg class="ic sm"><use href="#i-pill"/></svg></span>Zyloric 7-day trial <span class="badge warn" id="zyloricStatus">0 / 7 days</span></h2>
+      <!-- Protein log (folded) -->
+      <details class="card fold" id="proteinFold">
+        <summary><span class="hico warm"><svg class="ic sm"><use href="#i-fork"/></svg></span>Protein log <span class="badge warn" id="proteinBadge">0 / 90 g</span></summary>
+        <div class="progress-bg"><div class="progress-fill protein" id="proteinBar"></div></div>
+        <div class="small-muted" id="calSummaryText">Nothing logged yet.</div>
+        <div class="row-input">
+          <input type="text" id="mealNameInput" placeholder="Meal, e.g. 3 eggs and papaya" aria-label="Meal name" style="flex:2 1 100%;" />
+          <input type="number" id="mealProtInput" placeholder="Protein (g)" aria-label="Protein in grams" min="0" max="200" inputmode="numeric" />
+          <input type="number" id="mealCalInput" placeholder="Calories" aria-label="Calories" min="0" max="2500" inputmode="numeric" />
+        </div>
+        <div class="btn-row" style="margin-top:10px;">
+          <button onclick="addMealEntry()">Log meal</button>
+          <button class="ai-btn" onclick="jumpToAIChecker()">Ask AI to rate it</button>
+        </div>
+        <div id="mealLogList" style="margin-top:8px;"></div>
+      </details>
+
+      <!-- Zyloric trial (folded) -->
+      <details class="card fold" id="zyloricCard">
+        <summary><span class="hico warm"><svg class="ic sm"><use href="#i-pill"/></svg></span>Zyloric 7-day trial <span class="badge warn" id="zyloricStatus">0 / 7 days</span></summary>
         <div class="small-muted">Tap each day after you take Zyloric. Review with Dr. Shivakumar or DoctorC on day 7.</div>
         <div class="zyloric-days" id="zyloricDays"></div>
-      </section>
+      </details>
     </div>
 
     <!-- ================= TAB 2: AI COACH ================= -->
     <div id="tab-ai" class="tab-view">
-      <section class="card ai-card">
-        <h2><span class="hico ai"><svg class="ic sm"><use href="#i-coach"/></svg></span>Gemini connection <span class="badge ai" id="aiKeyBadge">Not set</span></h2>
-        <details id="aiSettingsDetails" open>
-          <summary>API key and model</summary>
-          <div class="small-muted" style="margin-top:4px;">
-            Your key stays on this phone. Meal text, photos and today's health stats are sent to Google Gemini to answer you. Your name is not sent.
-          </div>
-          <div class="row-input">
-            <input type="password" id="geminiKeyInput" placeholder="Paste Gemini API key (AIza...)" aria-label="Gemini API key" style="flex:1 1 60%;" />
-            <button class="sm secondary" onclick="toggleKeyVis()" style="flex:0 0 auto;">Show</button>
-          </div>
-          <div class="row-input">
-            <select id="geminiModelSelect" aria-label="Model" onchange="saveAISettings(false)">
-              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (fastest, recommended)</option>
-              <option value="gemini-3.8-flash">gemini-3.8-flash (smarter, slower)</option>
-              <option value="gemini-3.6-flash">gemini-3.6-flash (balanced)</option>
-            </select>
-          </div>
-          <div class="btn-row" style="margin-top:10px;">
-            <button class="ai-btn" onclick="saveAISettings(true)">Save key</button>
-            <button class="secondary" onclick="testGeminiKey()">Test</button>
-            <button class="outline sm" onclick="clearGeminiKey()">Remove</button>
-          </div>
-        </details>
-      </section>
-
-      <section class="card">
-        <h2><span class="hico ai"><svg class="ic sm"><use href="#i-coach"/></svg></span><span class="grow">Food checker and coach</span> <button class="sm outline" onclick="clearAIChat()">Clear chat</button></h2>
-        <div class="quick-chips">
-          <button class="chip" onclick="runQuickAI('coach')">Coach me now</button>
-          <button class="chip" onclick="runQuickAI('nextmeal')">Next meal ideas</button>
-          <button class="chip" onclick="runQuickAI('weekly')">7-day insights</button>
-          <button class="chip" onclick="runQuickAI('gut')">Gut and fissure relief</button>
+      <details class="card fold" id="aiSettingsDetails" open>
+        <summary><span class="hico ai"><svg class="ic sm"><use href="#i-coach"/></svg></span>Gemini <span class="badge ai" id="aiKeyBadge">Not set</span></summary>
+        <div class="small-muted">Your key stays on this phone. Meal text, photos and today's health stats are sent to Google Gemini to answer you. Your name is not sent.</div>
+        <div class="row-input">
+          <input type="password" id="geminiKeyInput" placeholder="Paste Gemini API key (AIza...)" aria-label="Gemini API key" style="flex:1 1 60%;" />
+          <button class="sm secondary" onclick="toggleKeyVis()" style="flex:0 0 auto;">Show</button>
         </div>
+        <div class="row-input">
+          <select id="geminiModelSelect" aria-label="Model" onchange="saveAISettings(false)">
+            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (fastest, recommended)</option>
+            <option value="gemini-3.8-flash">gemini-3.8-flash (smarter, slower)</option>
+            <option value="gemini-3.6-flash">gemini-3.6-flash (balanced)</option>
+          </select>
+        </div>
+        <div class="btn-row" style="margin-top:10px;">
+          <button class="ai-btn" onclick="saveAISettings(true)">Save key</button>
+          <button class="secondary" onclick="testGeminiKey()">Test</button>
+          <button class="outline sm" onclick="clearGeminiKey()">Remove</button>
+        </div>
+      </details>
 
-        <div class="chat-box" id="aiChatBox" aria-live="polite"></div>
+      <div class="quick-chips">
+        <button class="chip" onclick="runQuickAI('coach')">Coach me now</button>
+        <button class="chip" onclick="runQuickAI('nextmeal')">Next meal ideas</button>
+        <button class="chip" onclick="runQuickAI('weekly')">7-day insights</button>
+        <button class="chip" onclick="runQuickAI('gut')">Gut and fissure relief</button>
+      </div>
 
+      <div class="chat-box" id="aiChatBox" aria-live="polite"></div>
+
+      <div class="composer">
         <div class="photo-preview" id="photoPreviewBox">
           <img id="photoPreviewImg" src="" alt="Meal photo to check" />
-          <div style="flex:1;">
-            <div class="item-title" style="font-size:0.92rem;">Meal photo attached</div>
-            <div class="item-note">Shrunk for a faster reply.</div>
-          </div>
+          <div style="flex:1;"><div class="item-title" style="font-size:0.92rem;">Meal photo attached</div></div>
           <button class="sm secondary" onclick="clearAttachedPhoto()" aria-label="Remove photo">Remove</button>
         </div>
-
-        <textarea id="aiPromptInput" rows="2" aria-label="Meal or question" placeholder="Type a meal or a question, in English, Tamil or Tanglish. For example: 2 idli, 3 eggs, sambar"></textarea>
-        <div class="btn-row" style="margin-top:10px; align-items:center;">
+        <div class="seg" role="group" aria-label="Message type">
+          <button class="seg-btn active" id="segFood" onclick="setAIMode('food')">Meal check</button>
+          <button class="seg-btn" id="segChat" onclick="setAIMode('chat')">Question</button>
+          <button class="seg-btn plain" onclick="clearAIChat()">Clear chat</button>
+        </div>
+        <div class="compose-row">
           <input type="file" id="mealPhotoInput" accept="image/*" capture="environment" style="display:none;" onchange="handlePhotoAttach(event)" />
           <button class="icon-btn secondary" onclick="document.getElementById('mealPhotoInput').click()" aria-label="Add meal photo"><svg class="ic"><use href="#i-camera"/></svg></button>
-          <button class="icon-btn secondary" id="aiMicBtn" onclick="startVoiceToAI()" aria-label="Speak" style="display:none;"><svg class="ic"><use href="#i-mic"/></svg></button>
-          <button class="outline" onclick="sendAIMessage('food')" id="btnCheckFood">Rate this meal</button>
-          <button class="ai-btn" onclick="sendAIMessage('chat')" id="btnSendAI"><svg class="ic sm"><use href="#i-send"/></svg>Ask</button>
+          <textarea id="aiPromptInput" rows="1" aria-label="Meal or question" placeholder="What did you eat?" oninput="growComposer(this)"></textarea>
+          <button class="icon-btn send-btn" id="btnSendAI" onclick="sendAIMessage(aiMode)" aria-label="Send"><svg class="ic"><use href="#i-send"/></svg></button>
         </div>
-      </section>
+      </div>
     </div>
 
     <!-- ================= TAB 3: ALERTS ================= -->
@@ -735,7 +719,7 @@
     function buzz(pattern) { try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (e) {} }
 
     function richText(text) {
-      return escapeHtml(text).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+      return escapeHtml(text).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|[\s(])\*([^*\n]+?)\*(?=[\s).,!?:;]|$)/g, '$1<i>$2</i>');
     }
 
     function safeParse(raw, fallback) {
@@ -778,7 +762,7 @@
       if (tabId === 'progress') renderProgress();
       if (tabId === 'reminders') renderRemindersUI();
       if (tabId === 'guide') renderGroceries();
-      if (tabId === 'ai') renderAISettingsUI();
+      if (tabId === 'ai') { renderAISettingsUI(); scrollChatToEnd(); }
     }
 
     function jumpToAIChecker() {
@@ -876,8 +860,16 @@
       return ids;
     }
 
-    function pushStateToNative(data) {
-      try { Android.syncState(getLocalDateStr(), data.water || 0, doneIdsFor(data).join(',')); } catch (e) {}
+    let _syncTimer = null;
+    function pushStateToNative() {
+      if (!NATIVE) return;
+      clearTimeout(_syncTimer);
+      _syncTimer = setTimeout(() => {
+        try {
+          const d = loadDay(getLocalDateStr());
+          Android.syncState(getLocalDateStr(), d.water || 0, doneIdsFor(d).join(','));
+        } catch (e) {}
+      }, 500);
     }
 
     function buildNativeAlarms() {
@@ -960,7 +952,7 @@
       const prettyDate = dt.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
       const diff = Math.round((dt - new Date(...today.split('-').map((v, i) => i === 1 ? Number(v) - 1 : Number(v)))) / 86400000);
       const label = diff === 0 ? 'Today' : diff === -1 ? 'Yesterday' : diff === 1 ? 'Tomorrow' : prettyDate;
-      document.getElementById('dayLabel').textContent = diff >= -1 && diff <= 1 ? `${label}, ${prettyDate}` : prettyDate;
+      document.getElementById('dayLabel').textContent = diff >= -1 && diff <= 1 ? `${label}, ${dt.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}` : prettyDate;
 
       const hr = new Date().getHours();
       const part = hr < 12 ? 'morning' : hr < 17 ? 'afternoon' : 'evening';
@@ -1077,7 +1069,7 @@
       const w = Math.max(0, data.water || 0);
       document.getElementById('waterNum').textContent = w;
       document.getElementById('waterText').textContent = `of ${WATER_GOAL} ml`;
-      document.getElementById('waterRing').style.strokeDashoffset = String(326.73 * (1 - Math.min(1, w / WATER_GOAL)));
+      document.getElementById('waterBar').style.width = Math.min(100, (w / WATER_GOAL) * 100) + '%';
       renderWaterPace(w);
 
       // Checks
@@ -1099,7 +1091,7 @@
       document.getElementById('weightInput').value = data.weight || '';
       document.getElementById('gutStatus').value = data.gut || 'Calm';
       const score = calcDayScore(data);
-      document.getElementById('scoreBadge').textContent = score + '% done';
+      document.getElementById('scoreBadge').textContent = score + '%';
 
       renderZyloricTracker();
       const dateNow = datePicker.value;
@@ -1353,10 +1345,7 @@
 
     // ============== VOICE QUICK LOG (WEB SPEECH API) ==============
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (SpeechRec) {
-      document.getElementById('voiceQuickBtn').style.display = 'inline-block';
-      document.getElementById('aiMicBtn').style.display = 'inline-block';
-    }
+    // Voice buttons are not shown: Android's built-in web view does not support speech recognition.
 
     function startVoiceQuickLog() {
       if (!SpeechRec) return;
@@ -1527,7 +1516,28 @@
         }
         box.appendChild(div);
       });
-      box.scrollTop = box.scrollHeight;
+      scrollChatToEnd();
+    }
+
+    let aiMode = 'food';
+    function setAIMode(m) {
+      aiMode = m;
+      document.getElementById('segFood').classList.toggle('active', m === 'food');
+      document.getElementById('segChat').classList.toggle('active', m === 'chat');
+      document.getElementById('aiPromptInput').placeholder = m === 'food' ? 'What did you eat?' : 'Ask a question';
+    }
+    function growComposer(el) {
+      el.style.height = 'auto';
+      el.style.height = Math.min(120, el.scrollHeight) + 'px';
+    }
+    let _scrollQueued = false;
+    function scrollChatToEnd() {
+      if (_scrollQueued) return;
+      _scrollQueued = true;
+      requestAnimationFrame(() => {
+        _scrollQueued = false;
+        if (document.getElementById('tab-ai').classList.contains('active')) window.scrollTo(0, document.documentElement.scrollHeight);
+      });
     }
 
     function buildAnonymousDailyContext() {
@@ -1661,8 +1671,7 @@ Rules:
         if (!el) return;
         el.classList.remove('typing');
         el.innerHTML = richText(partial.replace(/LOG_JSON:.*$/s, '').trim());
-        const box = document.getElementById('aiChatBox');
-        box.scrollTop = box.scrollHeight;
+        scrollChatToEnd();
       };
     }
 
@@ -1706,6 +1715,7 @@ On the very last line, output ONLY: LOG_JSON:{"name":"short meal name","prot":20
       }
 
       inp.value = '';
+      growComposer(inp);
       setAILoading(true);
       try {
         const res = await callGeminiAPI(fullPrompt, usePhoto, liveChunkHandler());
@@ -1775,7 +1785,6 @@ On the very last line, output ONLY: LOG_JSON:{"name":"short meal name","prot":20
 
     function setAILoading(loading) {
       document.getElementById('btnSendAI').disabled = loading;
-      document.getElementById('btnCheckFood').disabled = loading;
       document.getElementById('btnSendAI').setAttribute('aria-busy', loading ? 'true' : 'false');
       const box = document.getElementById('aiChatBox');
       const old = document.getElementById('aiTyping');
@@ -1787,7 +1796,7 @@ On the very last line, output ONLY: LOG_JSON:{"name":"short meal name","prot":20
         t.setAttribute('aria-label', 'Coach is typing');
         t.innerHTML = '<span></span><span></span><span></span>';
         box.appendChild(t);
-        box.scrollTop = box.scrollHeight;
+        scrollChatToEnd();
       }
     }
 

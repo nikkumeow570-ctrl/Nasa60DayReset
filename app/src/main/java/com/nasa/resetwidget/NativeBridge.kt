@@ -8,24 +8,30 @@ import android.webkit.JavascriptInterface
 import android.widget.Toast
 import androidx.core.content.FileProvider
 import java.io.File
+import java.util.concurrent.Executors
 
 /** Functions the web app can call through `window.Android`. */
 class NativeBridge(private val activity: MainActivity) {
 
     private val ctx: Context get() = activity.applicationContext
 
+    // Heavy work (alarms, widget redraw) runs off the bridge thread so taps in the app never wait for it.
+    private val bg = Executors.newSingleThreadExecutor()
+
     @JavascriptInterface
     fun setAlarms(json: String) {
         WidgetStore.prefs(ctx).edit().putString("alarms_json", json).apply()
-        AlarmScheduler.rescheduleAll(ctx)
-        ResetWidgetProvider.updateAllWidgets(ctx)
+        bg.execute {
+            AlarmScheduler.rescheduleAll(ctx)
+            ResetWidgetProvider.updateAllWidgets(ctx)
+        }
     }
 
     @JavascriptInterface
     fun syncState(date: String, water: Int, doneCsv: String) {
         WidgetStore.setWater(ctx, date, water)
         WidgetStore.setDoneFromWeb(ctx, date, doneCsv)
-        ResetWidgetProvider.updateAllWidgets(ctx)
+        bg.execute { ResetWidgetProvider.updateAllWidgets(ctx) }
     }
 
     @JavascriptInterface
